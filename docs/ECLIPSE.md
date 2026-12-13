@@ -46,6 +46,11 @@ BSP's embedded miptex records. An old worldspawn WAD path is a provenance clue.
 It cannot establish that the entire original library is available. A merged
 PAK-wide extraction can also replace same-named textures from the chosen map.
 
+Once you have the standalone BSP, use the existing
+[import workflow](WORKFLOW.md#compile-an-imported-map) to run
+`python3 -m bspharness extract-wad /path/to/egyptra.bsp assets/wads/egyptra.wad`.
+Check the recovered animation families before substituting any textures.
+
 Read fixed-width PAK and miptex names through the first NUL before decoding.
 Original files can contain unrelated bytes in the padding. Validate dimensions
 and all mip offsets. Compare the rebuilt map's used textures with the reference

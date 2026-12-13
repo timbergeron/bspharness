@@ -186,6 +186,9 @@ become structural, compiler detail, water, clip, or trigger geometry; remap
 gameplay entities and item origins deliberately. Format conversion alone
 does not adapt movement or textures. See [Awoken](../maps/awoken/README.md).
 
+For multi-map work, see [Convergence](CONVERGENCE.md) for doorway cuts,
+texture alignment, entity namespaces and source-by-source regression checks.
+
 ## Compare camera passes
 
 ```sh
