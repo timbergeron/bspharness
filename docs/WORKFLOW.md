@@ -72,6 +72,9 @@ a supporting engine; plain BSP lighting remains present as a fallback.
 
 ## Run engine QA
 
+The [Eclipse case study](ECLIPSE.md) shows how to check camera positions,
+collect Windows QSS-M logs and verify spawn selection in a separate mod run.
+
 ```sh
 python3 -m bspharness qa out/atrium/final/atrium.bsp \
   --engine /path/to/QSS-M --basedir /path/to/quake \

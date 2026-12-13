@@ -18,6 +18,9 @@ definitions win when names repeat. Unused missing texture slots in original
 BSPs are skipped; malformed dimensions or mip offsets fail extraction.
 The generated WAD and palette are not committed.
 
+For a single reference map, see [recovering the Eclipse texture set](ECLIPSE.md#recover-the-exact-texture-set-of-one-reference-map)
+before merging textures from multiple maps.
+
 ## Other WAD links
 
 These links were checked on 2026-10-05. The style column suggests how we
