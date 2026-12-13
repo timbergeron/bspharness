@@ -72,6 +72,9 @@ a supporting engine; plain BSP lighting remains present as a fallback.
 
 ## Run engine QA
 
+The [Eclipse case study](ECLIPSE.md) shows how to check camera positions,
+collect Windows QSS-M logs and verify spawn selection in a separate mod run.
+
 ```sh
 python3 -m bspharness qa out/atrium/final/atrium.bsp \
   --engine /path/to/QSS-M --basedir /path/to/quake \
@@ -182,6 +185,9 @@ vertices, and unbounded/zero-volume plane sets fail. Decide which contents
 become structural, compiler detail, water, clip, or trigger geometry; remap
 gameplay entities and item origins deliberately. Format conversion alone
 does not adapt movement or textures. See [Awoken](../maps/awoken/README.md).
+
+For multi-map work, see [Convergence](CONVERGENCE.md) for doorway cuts,
+texture alignment, entity namespaces and source-by-source regression checks.
 
 ## Compare camera passes
 

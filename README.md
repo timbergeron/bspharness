@@ -204,6 +204,8 @@ run a separate SP pass to check collision and collect fixed views.
 | [docs/MATERIALS.md](docs/MATERIALS.md) | Physical texture scale, wall wraps, trim rules, seam checks |
 | [docs/PARTICLES.md](docs/PARTICLES.md) | Native FTE effects, safe map variants, motion and particle QA |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Kits, geometry roles, fixture lighting, and build budgets |
+| [docs/CONVERGENCE.md](docs/CONVERGENCE.md) | Joining maps, sealing doorway cuts and comparing source warnings |
+| [docs/ECLIPSE.md](docs/ECLIPSE.md) | Rocket Arena case study covering texture recovery, camera checks and mod-specific spawns |
 | [docs/REFERENCE_HALL.md](docs/REFERENCE_HALL.md) | Stock benchmark and camera review workflow |
 | [docs/DESIGN.md](docs/DESIGN.md) | Quality goals, architecture, and next capabilities |
 | [docs/operator-manual.md](docs/operator-manual.md) | Original `mapharness.md` field notes |
