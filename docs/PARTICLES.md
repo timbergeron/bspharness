@@ -114,6 +114,36 @@ asset bytes.
 - Bright baked lights wash out additive effects. Dim the light, not only
   brighten the sprite.
 
+## Waterfall contact and motion
+
+Start at the grate. In Awoken B2, sparks and a patch of mist seemed to
+hover over the drain. In B3 the spray starts two units above the grate.
+The [generator](../maps/awoken/particles.py) derives the falling ribbons
+and impact sites from the same five horizontal positions.
+
+For a drop time `t` and positive downward gravity `g`, aim the center of
+each ribbon at `origin + velocity * t - (0, 0, g * t² / 2)`. B3 starts at
+Z = −246 with vertical velocity −196 and gravity 264. After one second
+the center reaches Z = −574 above the grate at −576. Include the horizontal
+drift too. Check the result from the side, where a gap is easiest to see.
+
+- Let the scrolling texture carry the broad sheet. Accelerate narrower
+  streaks in front of it. Check that the final frame wraps downward into
+  the first frame.
+- Keep the ribbon visible through the last ramp interval. With six samples
+  over one second, a final alpha of zero makes it disappear at 5/6 second,
+  well above the drain. Fade the mist and spray independently.
+- Use rounded droplets for the spray. Spread rotating foam patches across
+  adjacent impacts until the five bright spots blend. Keep the wash flat
+  and the mist low enough to see the front bars of the grate.
+
+For a repeatable comparison, warm up the first shot, then repeat that
+camera with unique names and `settle_frames: 3`. At the harness's 72 Hz
+simulation rate, 72 samples at that spacing give three seconds of playback
+at 24 fps. Repeat at the drain. Use the ordered `screenshots` entries in
+`qa.json`, verify their hashes, and pair the same views in both builds.
+Check the first and last seconds for gaps, pulsing and clipped droplets.
+
 ## Timed, triggered and multi-site effects
 
 The Watcher (an apparition on aerowalk_halloween: mist gathers, two eyes hold,

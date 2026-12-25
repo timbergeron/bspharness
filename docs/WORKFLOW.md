@@ -249,10 +249,12 @@ Original FTE effects may also declare `particles/...png` sprites and
 They receive the same snapshot, staging and package hash checks as images.
 General engine configs and game binaries remain outside this asset allowlist.
 
-For moving effects, camera JSON may set `settle_frames` (1–7200). The default
-remains 10; Awoken's particle views use 72 for about one second of warmup.
-Long paths and staggered emissions can require additional settling and later
-motion samples. This setting is retained in the shot's view evidence.
+For moving effects, camera JSON may set `settle_frames` (1–7200, default 10).
+Awoken B3 uses 72 for short effects, 420 for slower spray and vapor views,
+and 1320 for long light rays. At 72 Hz these allow about 1, 6 and 18 seconds
+respectively. The shot's `view` records this setting. After warmup, take
+[closely spaced samples](PARTICLES.md#waterfall-contact-and-motion) to
+check motion between stills.
 See [the particle guide](PARTICLES.md) for native count syntax, explicit effect
 chains, velocity-aligned strokes, finite successors, ramp timing, one-shot
 timelines, random and multi-site triggering, and visual checks that catch

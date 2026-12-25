@@ -85,6 +85,25 @@ raise the budget; when it comes from pieces cutting each other, fix the split.
 - Many faint layers blend; a few strong ones show their edges. The mist needed
   72 sheets at under two percent each.
 
+## Compare revisions from the same place
+
+Keep two comparisons separate. The gameplay recording tells you which
+proportions, silhouettes and light levels to aim for. The closest frame can
+still have a different field of view. Mark its timestamp and describe what
+the frame actually shows. In Awoken the camera barely caught the underside
+of the waterfall statue, so the face and headdress were design choices.
+
+To judge a change, capture both builds in the same engine with the same
+camera origin, angles, field of view, exposure and warmup. Match shots by
+name and check the saved `view` values before pairing them. Adding a new
+camera in the middle of a list shifts every following index. Keep the view
+from the player's route alongside the close-up. One branch crossed the
+statue's horns in the portrait view but cleared them in profile.
+
+For moving water, [compare short sequences](PARTICLES.md#waterfall-contact-and-motion).
+Particles vary between runs. Watch whether the flow stays connected and
+whether nearby pickups remain legible throughout the sequence.
+
 ## Textures
 
 - Paint shallow damage, moss and cracks into flush cards at the wall's own
@@ -93,6 +112,25 @@ raise the budget; when it comes from pieces cutting each other, fix the split.
   walls through shared edges. See [MATERIALS.md](MATERIALS.md).
 - Use a texture at one scale wherever its faces meet, or the seam audit fails.
 - End a directional pattern on whole motifs, or cover the change with a border.
+- Read the scope of the seam report. Awoken B3 passed 47,023 shared-edge
+  checks but still reported 1,568 material boundaries and 5,639 unchecked
+  wall corners. Inspect the joins in the engine, especially wet stone against
+  trim and the turns in the mineral band above the water.
+
+## Check what an effects pass changed
+
+For a script or sprite edit on an unchanged MAP, use `bind-assets` and
+compare BSP and LIT hashes. Moving an emitter changes the entity lump.
+For that case, [Awoken's entity pass](../maps/awoken/particle_build.py)
+starts from a verified bake and checks the expected entity list, every
+other BSP lump, the BSPX payloads and the external LIT.
+
+Also compare consecutive releases when both are available. Check each
+archive against its own manifest first. Then account for the map basename
+in the texture directory and particle script path when matching filenames.
+The B2 and B3 archives had identical non-entity lumps, BSPX data, LIT and
+all entities other than map emitters. The runtime differences were eight
+water frames, four new sprites and one script.
 
 ## Run releases safely
 
@@ -104,13 +142,17 @@ raise the budget; when it comes from pieces cutting each other, fix the split.
   selects texture folders and particle scripts, so renaming a BSP breaks them.
 - Watch free space. Each QA folder holds a copy of the textures, and a full disk
   shows up as missing screenshots or a stale manifest instead of a clear error.
-  Remove your own finished runs, and compare hashes with the archive first.
+  Check the engine log for failed writes. After freeing space, rerun the
+  full camera list in a fresh folder. Mixing captures from separate runs
+  breaks the link between the ordered views and their hashes.
 - Two engine runs side by side were reliable. Running the unit suite beside
   them overloaded the machine and lost screenshots.
 - Install by writing each file beside its target and renaming it. Replace only
   files that match a known release, and compare installed hashes with the
   archive afterward. Restart a game that was open during the install.
-- Keep the previous archive as a way back.
+- Keep the previous archive as a way back. Before clearing a build cache,
+  read every ZIP entry to check its CRC and match each loose file to an
+  archived copy by SHA-256. Reused beta names can refer to different maps.
 
 Particle lessons are in [PARTICLES.md](PARTICLES.md), including steady light
 rays, map emitters and why randomly shortened effects pop in.
