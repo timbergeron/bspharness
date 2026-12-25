@@ -19,3 +19,5 @@ dist/
 textures_gen/
 assets/awoken/runtime/
 assets/awoken/**/sky-projection.json
+assets/awoken/**/bake.json
+assets/awoken/**/panorama.json
