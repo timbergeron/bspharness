@@ -18,7 +18,9 @@ Detail cannot seal the map. The room union supplies the outer shell;
 structural partitions control visibility. Illusionary detail casts shadows
 when requested with `_shadow="1"`. Fence brushes block gunfire through
 transparent pixels. Compiler detail merges into the world instead of
-spawning game entities. See the
+spawning game entities. For dense organic or angled dressing, use separate
+`func_illusionary` models instead; [LESSONS.md](LESSONS.md#build-dense-detail-out-of-models)
+explains how to split them. See the
 [ericw detail documentation](https://ericw-tools.readthedocs.io/en/latest/qbsp.html#detail-brush-support).
 
 **Version 0.3 migration:** `Map.detail` previously emitted structural world

@@ -52,9 +52,25 @@ class CompileTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError,"successful"):
                         verified_build(result)
 
-    def test_stable_qbsp_with_modern_vis_and_light(self):
+    def test_stable_qbsp_with_plus_vis_and_light(self):
         result = build(self.source,self.root/"stable","draft",qbsp_dir=ROOT/"tools/ericw/stable")
         self.assertTrue(BSP(result).validate()["passed"])
+        stages = verified_build(result)["stages"]
+        for stage,directory in (("qbsp","stable"),("vis","plus"),("light","plus")):
+            executable = Path(stages[stage]["command"][0])
+            self.assertTrue(executable.is_relative_to(ROOT/"tools/ericw"/directory))
+
+    def test_plus_decompiles_a_copy_to_valve_220(self):
+        from bspharness.pipeline import DEFAULT_TOOLS, resolve_tool, run_stage
+        result = build(self.source,self.root/"plus","draft")
+        self.assertTrue(Path(verified_build(result)["stages"]["qbsp"]["command"][0])
+                        .is_relative_to(ROOT/"tools/ericw/plus"))
+        copy = self.root/"copy.bsp"
+        copy.write_bytes(result.read_bytes())
+        run_stage([resolve_tool(DEFAULT_TOOLS,"bsputil"),"-decompile",copy],
+                  self.root,self.root/"decompile.log",30)
+        self.assertTrue(read(self.root/"copy.decompile.map")[0].brushes)
+        self.assertEqual(digest(copy),digest(result))
 
     def test_particle_entity_update_preserves_all_geometry_and_lighting_formats(self):
         from maps.awoken.particle_build import build as particle_build
@@ -158,6 +174,17 @@ class CompileTests(unittest.TestCase):
                 else:
                     self.assertTrue({"RGBLIGHTING","DECOUPLED_LM","LIGHTGRID_OCTREE","LIGHTING_E5BGR9"}.issubset(report["bspx"]))
 
+    def test_plus_missing_hidden_texture_fails_before_vis(self):
+        # A missing tool texture can be removed by CSG and escape BSP-only checks.
+        self.map.detail(box(40,40,10,60,60,40,texture="bh_wall",bottom="skip"))
+        no_skip = write_wad(self.root/"no_skip.wad", {
+            name:miptex(name,64,64,bytes([9])*4096)
+            for name in ("bh_wall","bh_ceil","bh_floor")})
+        source = self.map.write(self.root/"hidden.map",[no_skip])
+        with self.assertRaisesRegex(ValueError,"Missing texture"):
+            build(source,self.root/"missing","draft")
+        self.assertFalse(list((self.root/"missing").rglob("vis.log")))
+
     def test_missing_texture_and_leak_fail_and_invalidate_previous_build(self):
         build(self.source,self.root/"failed","draft")
         self.source.write_text(self.source.read_text().replace("bh_wall","unavailable"))
@@ -260,7 +287,7 @@ class CompileTests(unittest.TestCase):
         self.map.room("room",(-256,-256,0),(256,256,256),
                       Palette(floor=Material("duplicate",repeat=(128,128))))
         source = self.map.write(self.root/"precedence.map",[first,last,self.wad])
-        for compiler in ("modern","stable"):
+        for compiler in ("plus","stable"):
             with self.subTest(compiler=compiler):
                 result = build(source,self.root/f"precedence-{compiler}","draft",
                                qbsp_dir=ROOT/"tools/ericw"/compiler)

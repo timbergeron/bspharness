@@ -2,7 +2,7 @@
 
 A scriptable workshop for building high-quality **Quake 1 BSP maps**: describe
 playable spaces in Python, generate sealed Valve 220 geometry, compile with
-ericw-tools, inspect the BSP, and collect in-engine evidence with QSS-M.
+[ericw-tools-plus](https://github.com/timbergeron/ericw-tools-plus), inspect the BSP, and collect in-engine evidence with QSS-M.
 
 The aim is deliberate layouts, strong architecture, readable materials,
 expressive lighting, and reliable gameplay. The atrium provides a blockout;
@@ -28,8 +28,12 @@ render settings, and verified screenshot/build hashes.
 
 ## First build
 
-Requires Python 3.10+ and the ericw compilers. The core uses only Python's
-standard library. Run these commands from the repository root:
+The harness core uses only the Python 3.10+ standard library. Building
+the pinned compiler fork requires Git, CMake, a C++20 toolchain, oneTBB
+and Embree 4. On macOS with Xcode installed, use
+`brew install cmake tbb embree`. On Ubuntu 24.04 install `build-essential
+git cmake libtbb-dev libembree-dev`. Run these commands from the repository
+root.
 
 ```sh
 python3 tools/bootstrap.py
@@ -38,10 +42,18 @@ python3 -m bspharness build src/atrium.map --profile draft
 python3 -m bspharness inspect out/atrium/draft/atrium.bsp
 ```
 
-The bootstrap installs checksum-pinned `2.0.0-alpha11` and `v0.18.2-rc1`
-bundles for Linux, macOS, or Windows. Linux/Windows bundles require x86_64;
-Apple Silicon uses Rosetta. Native custom builds can be passed with
-`--qbsp-dir` and `--lighting-dir`.
+Bootstrap builds native Release binaries from the commit in
+[`configs/tools-lock.json`](configs/tools-lock.json). Normal builds use
+Plus for qbsp, VIS and light. Awoken recovery also uses its bsputil.
+The default CPU backend works without Metal. The checkout, submodules
+and incremental CMake build stay under `tools/cache/`. After the first
+online build, `python3 tools/bootstrap.py --offline` reuses this cache.
+
+Bootstrap also installs stable qbsp for comparison builds. On Apple
+Silicon it compiles that target natively. Elsewhere the pinned stable
+bundles require x86_64. Use `--toolchain plus` for only the fork, or
+`--toolchain modern` to install the previous upstream alpha11 bundle
+separately. Select overrides with `--qbsp-dir` and `--lighting-dir`.
 
 For final lighting or the extended QSS-M lighting formats:
 
@@ -202,6 +214,7 @@ run a separate SP pass to check collision and collect fixed views.
 | `src/`, `out/`, `dist/` | Generated sources, compile evidence, release archives |
 | [docs/WORKFLOW.md](docs/WORKFLOW.md) | Build/edit/verify procedures and known limits |
 | [docs/MATERIALS.md](docs/MATERIALS.md) | Physical texture scale, wall wraps, trim rules, seam checks |
+| [docs/LESSONS.md](docs/LESSONS.md) | What the Awoken revisions taught about dense detail, review views, reference matching and releases |
 | [docs/PARTICLES.md](docs/PARTICLES.md) | Native FTE effects, safe map variants, motion and particle QA |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Kits, geometry roles, fixture lighting, and build budgets |
 | [docs/CONVERGENCE.md](docs/CONVERGENCE.md) | Joining maps, sealing doorway cuts and comparing source warnings |
@@ -218,7 +231,7 @@ BSPHARNESS_INTEGRATION=1 python3 -m unittest discover -s tests -v
 ```
 
 Integration checks use the pinned compilers to build BSP29, BSP2, and 2PSB,
-exercise the stable-qbsp/modern-light combination, reject leaks and missing
+exercise the stable-qbsp/Plus-light combination, reject leaks and missing
 textures, and verify package hashes. No game PAKs or third-party textures are
 needed by CI.
 Material checks also compile mixed resolutions and wrapped corners, reject

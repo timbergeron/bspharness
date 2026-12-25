@@ -13,6 +13,12 @@ def finite_tuple(value, size, label):
     return tuple(value)
 
 
+def axial_wall(normal):
+    """True for vertical X or Y planes, excluding slopes and bevels."""
+    x,y,z = map(abs, normalize(normal))
+    return z < 1e-6 and min(x,y) < 1e-6
+
+
 class TextureLibrary:
     """WAD dimensions/artwork with the last WAD taking precedence (ericw)."""
     def __init__(self, wads):
@@ -49,8 +55,8 @@ class Material:
                 raise ValueError("Repeat sizes must be positive")
         object.__setattr__(self,"anchor",finite_tuple(self.anchor,3,"Anchor"))
         object.__setattr__(self,"phase",finite_tuple(self.phase,2,"Phase"))
-        if self.projection not in ("world","surface"):
-            raise ValueError("Material projection must be world or surface")
+        if self.projection not in ("world","surface","axial_wrap"):
+            raise ValueError("Material projection must be world, surface or axial_wrap")
         if self.family is not None and (not isinstance(self.family,str) or not self.family):
             raise ValueError("Material family must be a nonempty name")
 
@@ -76,6 +82,11 @@ class Material:
         su,sv = self.scales(texture)
         u,v = axes or self.axes(face.normal)
         anchor = self.anchor if origin is None else origin
+        if axes is None and self.projection == "axial_wrap" and axial_wall(face.normal):
+            # U = (x + y) relative to the common anchor. Fold the constant
+            # coordinate into the offset so the Valve axes remain tangent.
+            fixed = 0 if u[0] == 0 else 1
+            distance += face.points[1][fixed] - anchor[fixed]
         uoff = self.phase[0]*texture["width"]-dot(u,anchor)/su+distance/su
         voff = self.phase[1]*texture["height"]-dot(v,anchor)/sv
         return replace(face,texture=self.texture,material=self,scale=su,vscale=sv,

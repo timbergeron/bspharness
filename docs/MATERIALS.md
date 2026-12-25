@@ -191,3 +191,16 @@ the screenshots for actual artwork joins, filtering, lighting seams,
 deliberate trim corners, and z-fighting, then test movement through the
 openings. This system does not blend unrelated images, author transition
 artwork, enforce a universal material palette, or prove gameplay quality.
+
+## Right-angle masonry corners
+
+Use `Material("aw_stone", repeat=(256,256), family="ashlar", projection="axial_wrap")`
+for non-directional wall materials. Vertical X and Y planes share the
+horizontal coordinate x + y relative to the anchor. The constant part
+becomes an offset, preserving the same density on both faces. This can
+mirror the pattern at a corner. Use a declared wall run for directional
+motifs. Horizontal and angled planes keep world projection.
+
+The BSP audit checks right-angle contacts between participating textures
+in the same family, including partial shared edges. Use the same projection
+throughout a texture because the compiled audit identifies it by name.

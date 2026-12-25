@@ -6,7 +6,7 @@ from math import isfinite, sqrt
 import struct
 
 from .geometry import dot, normalize, vector
-from .materials import Material, WallRun
+from .materials import Material, WallRun, axial_wall
 
 
 @dataclass(frozen=True)
@@ -112,11 +112,14 @@ def audit(surfaces, contract=None, pixel_tolerance=0.02):
     contract = contract or {}
     if contract.get("schema",1)!=1:
         raise ValueError("Unsupported material contract schema")
+    axial = set()
     families = {}
     sizes = {}
     for material in contract.get("materials",[]):
         key = material["texture"].casefold()
         family = material.get("family")
+        if material.get("projection") == "axial_wrap":
+            axial.add(key)
         if "width" in material and "height" in material:
             sizes[key] = (material["width"],material["height"])
         if family:
@@ -142,6 +145,9 @@ def audit(surfaces, contract=None, pixel_tolerance=0.02):
         coplanar = dot(a.normal,b.normal)>1-1e-5
         wrapped = any(r.material.texture.casefold() in (ta,tb) and r.segment(a.vertices,a.normal)
                       and r.segment(b.vertices,b.normal) for r in runs)
+        if (related and ta in axial and tb in axial and abs(dot(a.normal,b.normal)) < 1e-6
+                and axial_wall(a.normal) and axial_wall(b.normal)):
+            wrapped = True
         if not coplanar and not wrapped:
             if same and abs(a.normal[2])<1e-5 and abs(b.normal[2])<1e-5:
                 corners += 1

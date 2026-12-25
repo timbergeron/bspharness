@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
 from bspharness import Bounds, Map, Material, Move, WalkRoute, box, lighting_recipe
 from bspharness.geometry import normalize, dot, vector
-from bspharness.pipeline import digest, resolve_tool, run_stage, write_json
+from bspharness.pipeline import DEFAULT_TOOLS, digest, resolve_tool, run_stage, write_json
 from bspharness.source import read
 from bspharness.wad import make_blockout
 from maps.awoken.materials import make_materials, bind_runtime
@@ -30,7 +30,7 @@ def generate(reference, stock_wad, output, style="video"):
     work.mkdir(parents=True,exist_ok=True)
     original = work/"reference.bsp"
     shutil.copy2(reference,original)
-    run_stage([resolve_tool(ROOT/"tools/ericw/modern","bsputil"),"-decompile",original],
+    run_stage([resolve_tool(DEFAULT_TOOLS,"bsputil"),"-decompile",original],
               work,work/"decompile.log",180)
     entities = read(original.with_suffix(".decompile.map"))
     video = style == "video"

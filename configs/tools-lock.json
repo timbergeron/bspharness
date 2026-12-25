@@ -1,4 +1,8 @@
 {
+  "plus": {
+    "repository": "https://github.com/timbergeron/ericw-tools-plus.git",
+    "commit": "6f6d56bb5e2688320cd29c39eee9b0a25bbdafba"
+  },
   "modern": {
     "version": "2.0.0-alpha11",
     "platforms": {
@@ -17,6 +21,8 @@
     }
   },
   "stable": {
+    "repository": "https://github.com/ericwa/ericw-tools.git",
+    "commit": "6660c5fc09fe2fbcfd3c40a5839eed7d5a41dc53",
     "version": "v0.18.2-rc1",
     "platforms": {
       "Linux": {

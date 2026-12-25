@@ -27,6 +27,9 @@ evidence make those decisions easier to iterate.
   lighting, sane format budgets, preserved originals, and matching asset
   credits. Engine QA and playtesting are part of completion.
 
+[LESSONS.md](LESSONS.md) records what many revisions of one dense arena taught
+about meeting these targets.
+
 ## Current building blocks
 
 `Map.room` declares AABB air volumes. Their union is subtracted from a solid

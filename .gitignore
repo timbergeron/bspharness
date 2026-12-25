@@ -18,3 +18,4 @@ dist/
 *.mp4
 textures_gen/
 assets/awoken/runtime/
+assets/awoken/**/sky-projection.json

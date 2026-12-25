@@ -51,7 +51,7 @@ monochrome maps use `--profile mono` unless a lighting upgrade is requested.
 
 The earlier notes observed severe clipnode growth with the alpha compiler on
 ornate detail-heavy maps. Stable qbsp can be selected independently while
-modern VIS/light remain in use. A recompile exceeding 2x the reference's
+Plus VIS/light remain in use. A recompile exceeding 2x the reference's
 clipnode count fails. Strict BSP29 builds reject more than 32767 clipnodes;
 some extended engines tolerate more, but that is not the vanilla contract.
 
@@ -69,6 +69,13 @@ material family, use trim at transitions, and reserve accents for navigation
 or important objects. Do lighting comparisons from the same camera list.
 Showcase's finer luxels, lightgrid, and HDR cost extra bake time and require
 a supporting engine; plain BSP lighting remains present as a fallback.
+
+Maps with many brush models also need the overlap check. It exits nonzero
+when surfaces of two models would flicker through each other:
+
+```sh
+python3 -m bspharness.overlaps out/my_map/final/my_map.bsp
+```
 
 ## Run engine QA
 
@@ -125,6 +132,8 @@ or prove mod-specific rules or balance. Route/entity passes without cameras
 render at 320x200; camera passes retain 1280x720 and identical physics timing.
 The report explicitly leaves visual review pending. Review every screenshot
 for darkness, blocked passages, material alignment, sky, and z-fighting.
+Add edge-on, overhead and close views of new detail; [LESSONS.md](LESSONS.md)
+lists the defects that well-placed cameras missed.
 
 ## Probe movement with collision
 
@@ -218,8 +227,8 @@ The ZIP includes BSP, optional LIT,
 source, credits, build/validation reports, and optional QA report.
 Material contracts and seam reports are included when present, and their
 hashes must match the build. Review credits for the actual texture variant.
-External skyboxes and mod files are
-not currently included automatically; stage those dependencies separately
+Runtime files declared in the map's `.assets.json`, including skyboxes, are
+packaged too. Undeclared images and mod files are not; stage those separately
 and test the complete release install before publishing it.
 
 The atrium example is a blockout, not a release-quality gameplay map. Engine

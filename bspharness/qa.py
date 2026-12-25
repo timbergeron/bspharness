@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import time
 
 from .bsp import BSP
@@ -53,7 +54,10 @@ def camera_config(cameras, routes=(), mode="sp"):
         settle = camera.get("settle_frames",10)
         if type(settle) is not int or not 1 <= settle <= 7200:
             raise ValueError("Camera settle_frames must be an integer from 1 to 7200")
+    # QSS-M can still deliver one cursor-centering motion under -nomouse when
+    # its window gains focus. At 320x200 that turned a route by 10.56 degrees.
     lines = ["host_maxfps 72","host_framerate 0.013888889","host_timescale 0","cl_alwaysrun 0",
+             "sensitivity 0",
              *(f"{key} {value}" for key,value in PHYSICS.items()),
              *(f"{key} {value}" for key,value in RENDER.items() if key not in ("width","height")),
              "con_notifytime 0","con_notifylines 0",'alias bh_w "wait;wait;wait;wait;wait;wait;wait;wait;wait;wait"',
@@ -149,6 +153,7 @@ def audit_log(text, entities, skill=1, deathmatch=False):
     for command in sorted(set(re.findall(r'Unknown command\s+"([^"\n]+)"',text,re.I))):
         errors.append("Engine rejected QA command: "+command)
     for marker in ("Unknown particle command", "Too many duplicate names",
+                   "misc_emitter: unknown effect", "misc_emitter missing origin or effect",
                    "assoc on particle chain", "uses unknown spawn type", "uses unknown render type"):
         if marker.casefold() in text.casefold():
             errors.append("Engine rejected particle configuration: "+marker)
@@ -267,6 +272,10 @@ def run(bsp, cameras, basedir, engine, gamedir="bspharness_qa", timeout=90, rout
                "-nosound",*(arg for key in ("gl_load24bit", "gl_max_size", "gl_picmip", "r_fastturb", "r_fastsky")
                             for arg in ("+"+key, str(RENDER[key]))),
                "+deathmatch","1" if mode=="dm" else "0","+skill","1","+map",Path(bsp).stem]
+    if sys.platform=="darwin":
+        # After a crash macOS asks whether to reopen windows, and the launch
+        # waits behind that dialog. This applies to this one process only.
+        command += ["-ApplePersistenceIgnoreState","YES"]
     errors,code = [],None
     start = time.monotonic()
     with (game/"engine.log").open("w") as log:

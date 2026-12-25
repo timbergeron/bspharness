@@ -63,6 +63,8 @@ class RouteTests(unittest.TestCase):
         self.assertIn("-forward",config)
         self.assertIn("host_framerate 0.013888889",config)
         self.assertIn("host_timescale 0",config)
+        # A cursor-centering event must not turn a scripted route.
+        self.assertLess(config.index("sensitivity 0"),config.index("+forward"))
         self.assertIn("sv_gravity 800",config)
         self.assertIn("sv_accelerate 10",config)
         self.assertIn("edgefriction 2",config)

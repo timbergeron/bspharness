@@ -65,7 +65,8 @@ asset bytes.
   ignored inside our native `r_part` blocks, preventing continuations from
   spawning. A completed QA script did not expose that omission.
 - `type texturedspark` aligns its strip with world velocity. `stretchfactor`
-  controls length; negative values select a fixed length. Rotating a normal
+  controls length; negative values select a fixed length in units, measured
+  each way from the center. Rotating a normal
   billboard does not establish a world-space tangent from every camera angle.
 - Tune visible width in-engine for each render type. Sprite alpha profiles,
   scale and stretch jointly determine the result; PNG dimensions are not world
@@ -84,14 +85,34 @@ asset bytes.
   evenly over the type's `die`: entry i applies at age `i * die / N`, so the
   last entry lands one step before death. It interpolates rgb, alpha *and*
   scale. Timing resolution is `die / N`; a 50 ms cut on an 8-second particle
-  needs about 100+ entries. Ramp position follows the type's `die`, so
-  `diesubrand` ends particles partway through their ramp.
+  needs about 100+ entries. Ramp position follows the type's `die`. A random
+  lifetime (`die min max` or `diesubrand`) starts a shortened particle partway
+  *into* its ramp, so it skips the fade-in and appears already bright. Give
+  ramped effects a fixed lifetime and vary their timing with delayed seeds.
 - Visible extent is much smaller than `scale` for soft textures with wide
   transparent margins (roughly a third to a half for vapor sprites). Measure
   in-engine before laying out a composition.
 - `blend add` suits glows and mist in dark areas. `blend invmoda` with
   `rgb 0 0 0` and a round soft sprite darkens what is behind it, which makes a
   cheap shadow pocket that adds contrast behind an apparition.
+
+## Map emitters and steady light
+
+- QSS-M's `misc_emitter` places an effect from the map's own entities, with no
+  globe or model to replace. It needs `r_part_mapemitters 1`. Other clients
+  ignore it, so nothing important may depend on it.
+- An emitter runs only while its origin is potentially visible and within a
+  64-unit margin of the view. Put origins near what the player looks at.
+  Long-lived effects need a few seconds to fill in after the player arrives.
+- Light rays should hold still. Align textured sparks with the baked sun
+  direction and overlap several long copies whose brightness adds up to a
+  constant. Random positions or short lives read as flicker.
+- Around a portal, give each beam its own slow clock and fade it at both ends.
+  Start beams inside the frame so they seem to come out of the opening.
+- Take gravity, fall time and flight paths from the map: the drop height, the
+  water level and the real push velocity. Stop generation when they change.
+- Bright baked lights wash out additive effects. Dim the light, not only
+  brighten the sprite.
 
 ## Timed, triggered and multi-site effects
 

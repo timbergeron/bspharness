@@ -54,6 +54,32 @@ class MaterialTests(unittest.TestCase):
         self.assertAlmostEqual(dot(mapped.vaxis,mapped.vaxis),1)
         self.assertAlmostEqual(mapped.scale,0.5)
 
+    def test_axial_wrap_matches_across_variants_at_non_grid_corner(self):
+        brush = box(13,27,0,131,197,96)
+        corner = (131,197,44)
+        surfaces, materials = [], []
+        for index,texture,size in ((2,"small",64),(4,"large",128)):
+            material = Material(texture,repeat=(128,128),anchor=(17,33,16),
+                                projection="axial_wrap",family="ashlar")
+            face = material.map_face(brush.faces[index],self.library)
+            u,v = face.uv(corner)
+            self.assertEqual((u/size,v/size),((131+197-17-33)/128,(16-44)/128))
+            rows = (tuple(x/face.scale for x in face.uaxis)+(face.uoff,),
+                    tuple(x/face.vscale for x in face.vaxis)+(face.voff,))
+            surfaces.append(Surface(index,0,texture,(size,size),normalize(face.normal),
+                                    face.points,rows))
+            materials.append(material.metadata(self.library))
+        # Use the exact shared edge, including the full vertical extent.
+        a,b = surfaces
+        a = replace(a,vertices=((131,197,0),(131,197,96),(13,197,96)))
+        b = replace(b,vertices=((131,197,96),(131,197,0),(131,27,0)))
+        contract = {"materials":materials}
+        result = audit([a,b],contract)
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["checked_wrapped_edges"],1)
+        broken = replace(b,uv_rows=(b.uv_rows[0][:3]+(b.uv_rows[0][3]+1,),b.uv_rows[1]))
+        self.assertFalse(audit([a,broken],contract)["passed"])
+
     def test_wall_path_unrolls_continuously_around_corner(self):
         material = Material("small",repeat=(128,128))
         run = WallRun(material,((0,0),(128,0),(128,128)),z_anchor=32)

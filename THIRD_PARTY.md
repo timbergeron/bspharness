@@ -3,9 +3,10 @@
 The repository does not vendor game data, texture libraries, skyboxes, or
 compiler binaries. Their local download/extraction directories are ignored.
 
-- [ericw-tools](https://github.com/ericwa/ericw-tools) provides qbsp, vis,
-  light, and inspection utilities. Pinned release URLs and SHA-256 hashes
-  are in `configs/tools-lock.json`; bundles retain their license files.
+- [ericw-tools-plus](https://github.com/timbergeron/ericw-tools-plus) provides
+  the default qbsp, vis, light, and bsputil. The harness pins its Git commit
+  in `configs/tools-lock.json` alongside the stable source revision and
+  checksum-pinned [upstream bundles](https://github.com/ericwa/ericw-tools).
   Consult upstream's GPL and bundled Embree/TBB notices when redistributing
   tools. The harness does not distribute those binaries in Git.
 - Original Quake PAK content belongs to id Software and its applicable

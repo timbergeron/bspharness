@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
 from bspharness.assets import stage
 from bspharness.bsp import BSP, NAMES
-from bspharness.pipeline import digest, resolve_tool, run_stage, verified_build, write_json
+from bspharness.pipeline import DEFAULT_TOOLS, digest, resolve_tool, run_stage, verified_build, write_json
 from bspharness.seams import check_bsp
 from maps.awoken.particles import PADS
 
@@ -48,9 +48,9 @@ def build(reference, source, destination):
             if old.exists():
                 shutil.copy2(old,bsp.with_suffix(suffix))
         format_flags={'bsp29':[], 'bsp2':['-bsp2'], '2psb':['-2psb']}[parent['format']]
-        command=[resolve_tool(ROOT/'tools/ericw/modern','qbsp'),*format_flags,'-onlyents',source,bsp]
+        command=[resolve_tool(DEFAULT_TOOLS,'qbsp'),*format_flags,'-onlyents',source,bsp]
         compiled,output=run_stage(command,destination,destination/'qbsp-entities.log',180)
-        if re.search(r'(?:texture[^\n]*(?:not found|missing)|missing[^\n]*texture|leak)',output,re.I):
+        if re.search(r'(?:texture[^\n]*(?:not found|missing)|missing[^\n]*texture|unable to find texture\b|leak)',output,re.I):
             raise ValueError('Entity compiler reported a missing texture/leak; inspect qbsp-entities.log')
         before,after=BSP(reference),BSP(bsp)
         if before.format!=after.format or any(before.lump(n)!=after.lump(n) for n in NAMES[1:]):

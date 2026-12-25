@@ -17,6 +17,7 @@ from .bsp import BSP
 from .seams import check_bsp
 
 ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_TOOLS = ROOT/"tools/ericw/plus"
 
 
 def digest(path):
@@ -29,7 +30,12 @@ def write_json(path, value):
 
 def resolve_tool(directory, name):
     directory = Path(directory).resolve()
-    candidates = sorted(p for p in directory.rglob(name+(".exe" if os.name=="nt" else "")) if p.is_file())
+    filename = name+(".exe" if os.name=="nt" else "")
+    # A previous Intel bootstrap may still have a nested Darwin bundle.
+    # Prefer the native target at the root of our managed stable directory.
+    if directory == ROOT/"tools/ericw/stable" and (directory/filename).is_file():
+        return directory/filename
+    candidates = sorted(p for p in directory.rglob(filename) if p.is_file())
     if len(candidates) != 1:
         raise ValueError(f"Expected exactly one {name} in {directory}; run tools/bootstrap.py")
     return candidates[0]
@@ -73,9 +79,9 @@ def build(source, output, profile="final", bsp_format="bsp29", qbsp_dir=None, li
            not isinstance(value,int) or value<1 for key,value in budgets.items()):
         raise ValueError("Build budgets need known metric names and positive integer limits")
     settings = json.loads((ROOT/"configs/profiles.json").read_text())[profile]
-    qbsp = resolve_tool(qbsp_dir or ROOT/"tools/ericw/modern","qbsp")
-    vis = resolve_tool(lighting_dir or ROOT/"tools/ericw/modern","vis")
-    light = resolve_tool(lighting_dir or ROOT/"tools/ericw/modern","light")
+    qbsp = resolve_tool(qbsp_dir or DEFAULT_TOOLS,"qbsp")
+    vis = resolve_tool(lighting_dir or DEFAULT_TOOLS,"vis")
+    light = resolve_tool(lighting_dir or DEFAULT_TOOLS,"light")
     destination = Path(output).resolve()/source.stem/profile
     destination.mkdir(parents=True,exist_ok=True)
     # Invalidate approval of older BSPs before starting a new compile.
@@ -112,7 +118,7 @@ def build(source, output, profile="final", bsp_format="bsp29", qbsp_dir=None, li
         command = [qbsp,*settings["qbsp"],*formats[bsp_format],source,bsp]
         stage,output_text = run_stage(command,work,work/"qbsp.log",timeout)
         manifest["stages"]["qbsp"] = stage
-        if re.search(r"(?:texture[^\n]*(?:not found|missing)|missing[^\n]*texture)",output_text,re.I):
+        if re.search(r"(?:texture[^\n]*(?:not found|missing)|missing[^\n]*texture|unable to find texture\b)",output_text,re.I):
             raise ValueError(f"Missing texture; see {work/'qbsp.log'}")
         portal = bsp.with_suffix(".prt")
         if not bsp.exists() or not portal.exists() or portal.stat().st_size==0:
