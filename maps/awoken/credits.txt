@@ -1,4 +1,4 @@
-Awoken - Quake 1 adaptation
+Awoken B3 - Quake 1 with FTE particles
 
 Layout reference: Awoken from Quake Champions.
 Recovered Quake 2 remake brushwork: 4Bidden, credited in the original
@@ -8,36 +8,51 @@ Reference mirror: http://q2.packetflinger.com/dl/baseq2/maps/awoken.bsp
 Quake 1 conversion, material mapping, lighting and movement checks:
 bspharness (https://github.com/timbergeron/bspharness).
 Textures and stock gameplay: original Quake, id Software; extracted locally
-from the owner's pak0.pak/pak1.pak. The native texture pass imports the 26
+from the owner's pak0.pak/pak1.pak. The video style imports the 26
 user-supplied PNGs recorded in source/recipe/art.json. All native
 masters retain original dimensions and bytes. Runtime surface PNGs upscale
 to powers of two to avoid QSS-M odd-width mipmap row skew; neither axis is
-reduced. The skybox is
-projected from the supplied panorama; waterfall frames are lossless row
-scrolls. Indexed BSP textures are portable fallbacks. Original PNGs and
-local WAD accompany the editable source. No Makkon assets are used.
-Compilation: ericw-tools, pinned 2.0.0-alpha11.
+reduced. The skybox is projected from the supplied panorama. The video
+style scrolls the supplied waterfall art. The B3 temple style generates
+its own water sheet. Indexed BSP textures are portable fallbacks.
+The original PNGs and local WAD accompany the editable source.
+No Makkon assets are used.
+The temple style uses original generated masters recorded in
+source/recipe/temple.json and procedural FFmpeg materials in place of the video set.
+See source/recipe/geometry.conversion.json for the selected style.
+Compilation uses ericw-tools-plus by default. See the build report for
+the exact compiler paths and hashes.
 
 Xowoken r1 by AriosJentu was inspected as a secondary visual/source
 reference. No Xowoken geometry, models, or textures are imported.
 Release page: https://forums.xonotic.org/showthread.php?tid=10192
 
 INSTALL
-Extract maps/, textures/, and gfx/ into the SAME Quake game directory.
-Keep awoken.bsp and awoken.lit together in its maps/ folder. The textures/
-and gfx/ folders supply the high-resolution appearance. In QSS-M set
-"gl_load24bit 1", "gl_max_size 0", "gl_picmip 0", "r_fastturb 0", and
-"r_fastsky 0" before loading the map. Do not put the PNGs in maps/.
-BSP/LIT alone remain playable with small indexed fallback textures.
-No custom QuakeC or external texture WAD is required to play. A normal
-local Quake installation and a modern engine with masked textures and
-high-resolution external PNG support are recommended.
 
-For deathmatch, enter "deathmatch 1" then "map awoken" in the console, or
-select awoken when hosting a game. For an exploration pass use
-"deathmatch 0" then "map awoken". This is a deathmatch arena with eleven
-DM starts, not a single-player campaign level; there are no monsters or
-campaign exit. Quad is excluded from every SP skill and retained in DM.
+Extract maps/, textures/, gfx/ and particles/ into one fresh Quake game
+directory. Keep awoken_b3.bsp and awoken_b3.lit together in maps/.
+Use QSS-M with the following console settings before loading the map.
+
+gl_load24bit 1
+gl_max_size 0
+gl_picmip 0
+r_fastturb 0
+r_fastsky 0
+r_part_mapemitters 1
+
+For exploration, enter "deathmatch 0" then "map awoken_b3".
+For a match, enter "deathmatch 1" then "map awoken_b3".
+The arena has eleven deathmatch starts. Quad appears in deathmatch.
+
+QSS-M loads particles/map_awoken_b3.cfg automatically. This release
+includes the jump pad vortices, gate filaments, canopy rays, waterfall
+spray and canal ripples. Keep textures/awoken_b3/ with the matching BSP.
+Use the complete package in a separate directory if you already have an
+older build under this name.
+
+The editable map in source/awoken_b3.map includes the particle anchors.
+Relink the editor to source/wads/awoken-temple.wad when moving machines.
+Playing the map requires a local Quake install. No custom QuakeC is needed.
 
 ADAPTATION
 This is a stock Q1 reinterpretation of the Q2 remake. The railgun becomes
@@ -47,15 +62,19 @@ supply nails. Other weapons, health/mega, armor and quad use stock id1
 entities. Three pads angle toward their landing ledges to accommodate Q1
 air acceleration; the fourth already has a directed launch. Teleport and
 void-hurt brushes are retained. Rotating pad ornaments become nonblocking
-static details. The video polish restores 45 vine brushes as masked,
-nonblocking details; trees, bushes, grass, alpha decals and mist stay omitted.
-Eleven recessed relief assemblies have modeled stone surrounds and no
+static details. The visual styles restore vine brushes as masked,
+nonblocking details; the Q2 trees, bushes, grass, alpha decals and mist stay omitted.
+The temple style adds its own nonsolid trees, palms, roots, carved piers,
+raised masonry and pottery. It is a BSP2 map with almost 900 brush
+models and needs a modern engine such as QuakeSpasm or QSS-M.
+Recessed relief assemblies have modeled stone surrounds and no
 collision. The geometry pass eases exposed stone corners and shapes
-seventeen upper cornices; their player collision is rebuilt from those
-visible profiles. The inherited waterfall uses the supplied art in eight-frame
-animation and nonblocking translucent brush models. Geometry notes and the exact recipe accompany the source. Neutral stone,
-green water, daylight and cool landmark lighting follow the user's supplied
-Awoken video reference. The original stock release is retained separately.
+exposed upper cornices; their player collision is rebuilt from those
+visible profiles. The nonblocking waterfall uses an eight-frame procedural
+texture and five accelerating streams. Foam, spray, wash and mist meet
+at the grate. Geometry notes and the exact recipe accompany the source.
+Neutral stone, green water, daylight and cool landmark lighting follow
+the supplied Awoken video reference. The original stock release is retained separately.
 
 Build, material seams, runtime entity checks, authored movement probes,
 actual DM spawn/item audit and reviewed camera evidence accompany this

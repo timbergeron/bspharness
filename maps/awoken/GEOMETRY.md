@@ -1,5 +1,26 @@
 # Awoken geometry refinement
 
+## Current recipe
+
+The [courtyard capture](../../docs/screenshots/awoken-courtyard.png) shows
+two partially obscured carvings. The generator now checks the full panel
+and 32 units of space in front of the wall, including visible brush models.
+If the centered panel is obstructed, it tries offsets in 32-unit increments
+up to 64 units along each axis, then skips the panel if no position fits.
+The four mitred stones have matching inner and outer bevels. The carved
+band wraps adjacent axial faces at the same texture phase.
+
+The temple test courtyard exercises the revised profile. The counts and
+engine evidence below describe the earlier arena build. Recheck the
+courtyard and balcony cameras on the rebuilt arena before release.
+
+The temple style finishes with [ruins.py](ruins.py). It surveys the exposed
+wall planes, then adds piers, string courses, stones and props only where the
+wall is backed by masonry and the space in front is free. See the
+[ruins pass](TEMPLE.md#ruins-pass) for its collision and node limits.
+
+## Earlier arena pass
+
 The supplied recording is the visual authority. Its 640x360 frames do not
 provide measured brush coordinates, so new profile dimensions are inferred
 and fitted to 4Bidden's recovered layout. This pass improves the existing Q1
@@ -48,6 +69,11 @@ texture frames. This fixes the previous opaque green sheet without making
 all pond water transparent. The
 [QuakeSpasm entity parser](https://github.com/sezero/quakespasm/blob/master/Quake/pr_edict.c)
 supports alpha even with stock QuakeC; the actual QSS-M renders are reviewed.
+
+Edges that other stone touches only corner to corner, such as a floor ending
+under a riser, also stay square. Neither face of such an edge is covered, but
+the edge itself closes the seam, and beveling it opened slits to the rooms
+behind.
 
 An initial draft rounded all eligible corners with three planes. It
 exceeded the original collision growth limit and was discarded. The

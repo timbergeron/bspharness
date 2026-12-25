@@ -1,6 +1,6 @@
 # Awoken for Quake 1
 
-This recipe adapts **4Bidden's Quake 2 remake** into a BSP29 deathmatch arena
+This recipe adapts **4Bidden's Quake 2 remake** into a deathmatch arena
 with colored lighting. It retains the brush layout, eleven DM starts,
 vertical connections, four push pads, teleporter and void hazards. Materials
 come from local original Quake PAKs and the 26 supplied generated PNGs.
@@ -14,13 +14,44 @@ models make it a substantially different conversion job. The Q2 brush
 reference provides the geometry used here. This is a Q1 adaptation of that
 remake, rather than a claim of measured equivalence to the QC original.
 
-The [verified baseline](baseline.json) records the latest final BSP/LIT hashes,
+The optional [temple style](TEMPLE.md) supplies original replacement materials
+and a playable test courtyard. It uses the same colored lighting
+contract, but needs BSP2 (see its guide). It requires the local masters listed in [temple.json](temple.json).
+
+The [current temple release](TEMPLE.md#b3-visual-checks) is **awoken_b3**.
+Extract the maps, textures, gfx and particles directories from
+`dist/awoken_b3.zip` together. In QSS-M set `r_part_mapemitters 1` and run
+`map awoken_b3`. Use a fresh game directory to avoid collisions with earlier
+experiments that used the same name. See [the B3 build](TEMPLE.md#building-awoken_b3)
+and [engine checks](PARTICLES.md#checking-awoken_b3) for the release procedure.
+
+The [verified baseline](baseline.json) records the previous video pass's BSP/LIT hashes,
 compiler and engine hashes, 26 passing movement probes, the actual DM
 spawn/item audit, and all eight reviewed camera captures. The final BSP has
 full VIS and colored lighting. The original [stock baseline](baselines/stock-v1.json)
 retains the first release's 7,631 faces and 4,453 clipnodes. Harness tests and compiler integration cover the asset pipeline as well
 as geometry and collision. This establishes a
 playable build; a populated match remains necessary to assess balance.
+
+## Temple edition
+
+Use the [temple guide](TEMPLE.md) for the new material set. Its source WAD
+includes clip, trigger and skip, so the temple MAP needs only that WAD.
+The preserved Q2 BSP remains the layout authority. The gallery at
+[Church of Quake](https://churchofquake.com/wiki/awoken-2/) and the
+[official arena view](https://quake.bethesda.net/en/news/54zkrf5qzmYuuIY0iOCCAy)
+guided the vertical reliefs, mossy courses, bronze screens and water palette.
+[Bethesda's reveal](https://quake.bethesda.net/en/news/3J7eRS6DKESwOg6wmQIe4y)
+shows the hazy canopy and the stepped angular doorway. Reference images
+are used for comparison only. The owl and bronze motifs are original.
+
+The temple style converts seven invisible Q2 sky lights into point lights.
+Leaving those volumes as sky brushes drew the sky through solid floors.
+It restores the visible pad markings above the static rotors and adds
+nonblocking grilles, reliefs, plinths and stepped surrounds. The release check covers
+69 cameras, 28 movement routes, a stock deathmatch audit and a visual
+review bound to the hashes of the screenshots and runtime files.
+The generated conversion report and build manifest give current counts.
 
 ## Build
 
@@ -52,6 +83,12 @@ reference frames; the harness core uses the Python standard library.
 ```sh
 python3 maps/awoken/build.py --style video
 ```
+
+With the temple masters in place, use `--style temple` to build from the
+same reference without the older 26 images. Both visual styles now guard
+against narrow supports crossing bevels and carvings and check registered
+masonry and paving variants. Earlier profile counts and QA reports describe
+the earlier compiler and recipe. Regenerate the full QA evidence after a rebuild.
 
 [Art metadata](art.json) records all 26 incoming masters, their native
 sizes, channels and exact hashes. [Texture notes](TEXTURES.md) explain
@@ -86,8 +123,8 @@ Quad uses 1792 to exclude all SP skills while remaining available in DM.
 
 ## Verify and finish
 
-The recipe authors **26 movement probes**: all eleven spawn locations,
-three main walks, four pad flights and landings, the teleporter, three stair
+The recipe authors **28 movement probes**: all eleven spawn locations,
+three main walks, four pad flights and landings, the teleporter both ways, four stair
 legs, and a normal running jump/drop from GL to the lower nailgun area,
 and return walks across the lower court, rocket terrace and grenade bridge.
 Every route verifies collision, position, ground at start/finish, and health;
@@ -107,13 +144,17 @@ python3 -m bspharness qa out/awoken/final/awoken.bsp \
   --engine /path/to/QSS-M --gamedir awoken_final_cameras --timeout 600
 ```
 
+For the temple style use `--profile showcase --format bsp2 --max-faces 72000 --max-clipnodes 9800` and the
+matching `out/awoken/showcase/` paths; see [the temple guide](TEMPLE.md).
+Pass that BSP to `particle_build.py` with `--reference`.
+
 Final uses full VIS and `-extra4`, with external LIT and embedded RGB. For
 software rendering on Linux, prefix QA commands with
 `SDL_VIDEODRIVER=offscreen LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=8`.
 Use a fresh QA gamedir each time. The DM pass checks actual stock DM spawn
 logic and the quad; QSS-M disables positioning commands in DM, so authored
 routes and fixed cameras run separately in SP. Run movement without cameras
-for the faster 320x200 pass. All eight camera images need visual review.
+for the faster 320x200 pass. Review every image listed by the selected camera file.
 
 Use `compare-qa` for the portable paired camera report. A standalone slider
 with sixteen inspected frames from both supplied videos is also available:
@@ -130,29 +171,13 @@ image. The HTML opens offline and needs no adjacent image files.
 Record a visual review JSON with `artifacts` and `runtime_assets` copied from the build manifest
 and a `cameras` object keyed by each camera name. Each entry needs
 `"accepted": true`, its screenshot `sha256`, and notes from opening its image.
-Then package all evidence:
-
-```sh
-python3 maps/awoken/package.py \
-  --movement /path/to/quake/awoken_final_movement/qa.json \
-  --deathmatch /path/to/quake/awoken_final_dm/qa.json \
-  --cameras /path/to/quake/awoken_final_cameras/qa.json \
-  --review out/awoken/visual-review.json
-```
-
-This validates every report against both BSP and LIT, includes all 26
-current route specifications, checks all eight screenshot hashes, and
-requires the explicit review for those artifacts. It creates `dist/awoken.zip`
-with source, credits and evidence, plus directly usable files in
-`dist/awoken/`. Extract `maps/`, `textures/` and `gfx/` into the same game
-directory for the high-resolution presentation. BSP/LIT alone remain an
-indexed fallback. No custom game code is required.
-
-An optional [FTE jump-pad vortex variant](PARTICLES.md) adds electric-blue
-filaments, moving white hot spots, rising arcs and sparse lightning at the four
-pad bases. Its generator preserves this baseline and creates a separately
-named map with original procedural sprites. General implementation and QA
-lessons are in [the harness particle guide](../../docs/PARTICLES.md).
+Follow the [release procedure](PARTICLES.md#checking-awoken_b3) for the
+single FTE build. The packager checks the particle descriptor, the parent
+bake, all route and camera reports, and the reviewed images. It writes
+`dist/awoken_b3.zip` and a playable `dist/awoken_b3/` directory.
+The archive contains one editable MAP with its effect anchors, one BSP/LIT
+pair, the runtime assets, recipe and review evidence. See the
+[harness particle guide](../../docs/PARTICLES.md) for implementation notes.
 
 The evidence covers sampled collision/routes, stock entities and reviewed
 views. A populated match is the next test for combat timing and item balance.

@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "method": "Original image_gen atlas masters for the temple style, with FFmpeg material assembly.",
+  "sources": {
+    "stone": {
+      "file": "stone.png",
+      "sha256": "b212ae7fbf9e036a6deb34fc1ecde67d7c2562e44034b8c5ad25b825e6319e8f",
+      "prompt": "Create ONE square production game texture atlas with exactly 2 columns by 2 rows of equally sized full-bleed square texture regions touching at the exact image midlines. Completely flat orthographic PBR albedo, no gutters, NO strokes between regions, no spacing, no labels, no letters, no text, no logos. A unified original design for an ancient riverside temple of pale warm gray weathered limestone and verdigris bronze. High-end realistic AAA material texture, gentle local occlusion in the carvings, no cast shadows or directional light. TOP LEFT quadrant: a seamless tile of plain subtly olive grey limestone, plain flat honed natural stone with pitting, hairline fissures, delicate chipped mineral grain, no joints or blocks, no carvings. TOP RIGHT: square carved stone bas relief of a stylized unfurling fern with a curving stem in a symmetrical angular spiral, carved deeply into the same limestone, with a double inset square border, delicate moss only in recesses. BOTTOM LEFT: A square ornate stone and aged dark bronze inlaid launch pad, design of concentric octagonal stepped rings with bright electric cyan segmented luminous thin circular inlays and four small cyan chevrons pointing inward around a round solid dark bronze disk in center, viewed directly from above, all contained inside square. BOTTOM RIGHT: A tile of lush natural velvety olive green and sage moss with intricate tiny fronds on mottled stone, almost full coverage, even lighting. Each of the four surfaces fills its EXACT quadrant. No perspective, no surroundings or mockup, use every pixel."
+    },
+    "water": {
+      "file": "water.png",
+      "sha256": "8402f07a6d7369c2f0a3746f431fde7bd374a365ef1cae521974166a4f303a98",
+      "prompt": "A single square 2x2 production texture atlas for an original ancient river temple arena. Equal full bleed square quadrants, exactly split at 50% on both axes. No gutter or separator. Each region is an orthographic photographic, evenly lit tileable material, absolutely no perspective, no text. Upper left: crisp top-down view straight down onto clear, deep celadon jade and muted teal river water with delicate pale caustic patterns over a green riverbed, no shore, avoid high contrast, subtle. Upper right: front-on waterfall texture, fine vertical silver-white ribbons of water streaming straight down against deep blue teal, streaked, parallel, seamless vertical repeat, no top or bottom or splash, fills quadrant. Lower left: gray limestone cliff face with weathered layered fractures, hints of olive moss. Lower right: aged dark bronze sheet metal with mild patinated turquoise verdigris, no rivets, no border, no panel seams, just subtle clouding and patina. Four quiet high fidelity video game textures only, touching with no borders, no scene or environment, no shadows."
+    },
+    "ivy": {
+      "file": "ivy.png",
+      "sha256": "31369b673bb7537185b3d568bbec6303811b57452cd2b4f19bcc5f2417f89539",
+      "prompt": "A single original transparent PNG game texture of hanging wild ivy for a temple ruin. Square image, 100% transparent background, isolated with REAL ALPHA, no wall, no horizontal beam, no sky, no text. Botanical high detail natural photographic green heart-shaped leaves with pale leaf veins on delicate twisting brown stems, olive and sage, dappled highlights. A broad thick mass of winding creepers growing downward out of the TOP edge, dense at the top then tapering in cascading asymmetrical scallops. Some reach nearly the bottom of the image and other shorter strands end at the first third. Plenty of irregular transparent negative space lower down between vines. All leaves and branch tips fit inside frame with narrow transparent margins on left right and bottom, foliage goes right to top edge. Front elevation, flat diffuse lighting, cutout for a game."
+    },
+    "sky": {
+      "file": "sky.png",
+      "sha256": "ea5ad06823658405e33987363d62425f601fba4a4c6cc7ed8775302f6fc59b15",
+      "prompt": "Wide 2:1 exact equirectangular spherical panorama skybox texture for an original fantasy game environment. 360 degree horizontal by 180 degree vertical latitude longitude map. A lush lost temple valley in the high tropical mountains on a misty bright morning. Upper 50% luminous pale duck egg blue sky with drifting soft white cloud banks, a hint of warm sunshine from the upper left, not overexposed. At the horizon distant hazy jungle-cloaked limestone karst spires, deep blue green silhouettes stretching into pale mist. Lower half fades down into banks of pale blue green fog filling the bottom of the tremendous gorge. Painterly realism, quiet sense of depth, muted warm daylight. Natural landscape only. No buildings, no foreground objects, no trees blocking the sky, no people, no lettering, no HUD, no frame. Left and right seamless wraparound, poles correct."
+    },
+    "jungle": {
+      "file": "jungle.png",
+      "sha256": "76d262fec905ff9c61fc715f1484c949e781cf8f8fcac478b196dd8d470311de",
+      "prompt": "Create a photorealistic game skybox texture, exact 2:1 full 360 degree equirectangular spherical panorama, in the treetops of an immense misty primeval jungle. Eye at canopy height. Vast twisting tree trunks on the sides with lianas and draping vines. Layers of feathery palm fronds and tropical tree crowns silhouetted against radiant pale mint humid morning mist. Quiet luminous light fog, muted olive green, pale sage and eucalyptus gray colors. No harsh blacks or blue, high key. Include detailed silhouetted foliage framing the top edge sliding into a hazy overcast sky at the zenith. Bottom third falls away into a bottomless abyss of soft pale turquoise fog. Photorealistic fantasy environment, rich detailed atmospheric perspective. No architecture, no flat ground, no people, no text, no logo, no animals. Make both horizontal sides match and the poles smooth."
+    },
+    "relic": {
+      "file": "relic.png",
+      "sha256": "8a0c66c8e9fe656baf9defc86de84276f0c775a9ba634a4756e41c349d476709",
+      "prompt": "One SQUARE production game texture atlas for an ancient overgrown temple. EXACT 2x2 grid of four equally sized seamless square texture regions meeting precisely at the image midlines, no gutters or blank margins. Each quadrant is perfectly orthographic, flat frontal elevation, high fidelity photographic surface detail, ambient occlusion, worn edges. TOP LEFT: a square heavy stone tablet with one ornate SQUARE spiral angular stepped labyrinth motif in low relief, sea green verdigris copper recesses with rubbed burnished gold bevels and weathered gray limestone border. TOP RIGHT: a square black recessed window grille filled with patinated bronze narrow parallel vertical bars joined by sparse angular geometric greek key tracery, narrow bronze frame, very dark void between the bars. BOTTOM LEFT: flat continuous seamless weathered pale grey limestone tile mottled with sage moss, tan mineral stains, flaking worn patches, fine deep hairline cracks, no seams, no carvings. BOTTOM RIGHT: one perfectly square intricately decorated stone tablet carved with a large imposing front-facing mask of a stylized ancient owl deity with huge concentric eyes, symmetrical broad feather tufts, highly sculptural stone and bronze with dark recesses, layered turquoise patina and worn gold filigree. Full bleed to exact edges. No perspective, no text or labels, no writing or letters, no mockup."
+    },
+    "roots": {
+      "file": "roots.png",
+      "sha256": "93df0a9747e7bc01a35fcd148c2ea7550443f00437eeb385e74961fce034b3a2",
+      "prompt": "A vertical 1:2 PNG video game foliage texture on actual transparent background, a single photorealistic cluster of long winding tree roots cascading DOWN a stone ruin (wall completely invisible, just the roots, no soil, no surroundings, transparent). Thick bunch of gnarled looping tropical banyan roots originates from the very TOP edge at top center like a twisted thick tree trunk and twists and forks downward into many smaller dangling strands as it descends. Forms a loose organic diagonal to lower right. Palette muted silvery warm ochre taupe bark encrusted with pale gray lichen and olive moss, and scattered little jungle fern leaves and a thin trailing ivy vine on the sides. Vary the thickness hugely. Large openings of transparency between roots, tips taper into nothing by the bottom of the image. Soft ambient light. Isolate all fine root edges perfectly. Front-on orthographic realistic game cutout. No leaves at bottom, no border, no scene or other objects, no shadow on background."
+    },
+    "frieze": {
+      "file": "frieze.png",
+      "sha256": "4fbfbf8820f30a461444f72c6dfb060e82cd390510d2f8c82a09be82755770a2",
+      "prompt": "Generate ONE SQUARE game environment texture atlas with 4 equally sized square tiles arranged EXACTLY 2 columns by 2 rows. Each tile meets precisely at the image midlines, no gutters, no blank margins. Intricate photorealistic weathered ancient tropical lost civilization. Flat orthographic front elevation with subtle recessed ambient occlusion, absolutely no perspective. TOP LEFT square: architectural stone carved panel with an elaborate continuous looping S shaped interlocking spiral relief in a tarnished mossy pale stone, slight hints of aged oxidized bronze inlay and a bevelled border. TOP RIGHT square: a nearly black recessed grille with 4 very heavy fluted vertical bars of dark aged bronze spaced evenly across the square from top to bottom, stony caps along the top and bottom. BOTTOM LEFT square: nearly white worn dull cool grey flat raw marble mortarless stone tile with irregular subtle hairline cracks, extensively mottled with dark green moss islands and whitish powdery efflorescence on the bottom quarter, damp weathering near waterline, no joints or designs. BOTTOM RIGHT square: very dark openwork geometric stepped fret grille, a strong angular labyrinth of patinated sage bronze metal on pure black background, one large horizontal Greek key double meander. Detailed pitting and chipped edges. Perfectly orthographic, no text, no glyphs, no labels, no gutters, no logos, no lighting gradients."
+    },
+    "jungle_rt": {
+      "file": "jungle_rt.png",
+      "sha256": "d0609fdeacc778469c5fedd479f7f1961ab15a2bbf01e3e1d8d4f263ae71bed2",
+      "prompt": "Use jungle_projection.detail_prompt with the rt view."
+    },
+    "jungle_ft": {
+      "file": "jungle_ft.png",
+      "sha256": "5430b87c2475fdf2ad916f3b35c2030932e665cdf119726fcf3fa66f2ac2b21d",
+      "prompt": "Use jungle_projection.detail_prompt with the ft view."
+    },
+    "jungle_lf": {
+      "file": "jungle_lf.png",
+      "sha256": "f2ac13b9431648ec90d545c0f6ccf67334fe52e45fb9d6db23263da7b0b28063",
+      "prompt": "Use jungle_projection.detail_prompt with the lf view."
+    },
+    "jungle_bk": {
+      "file": "jungle_bk.png",
+      "sha256": "fb4a7e60497a73be771dccfb780cea6e49db86150d25ac1c7556c46a62d0a1f3",
+      "prompt": "Use jungle_projection.detail_prompt with the bk view."
+    },
+    "jungle_up": {
+      "file": "jungle_up.png",
+      "sha256": "aa9a7849da4bd1a93122986e7aee3daff882deae0adfd29f4281e96ec84e8407",
+      "prompt": "Use jungle_projection.detail_prompt with the up view."
+    },
+    "parity_water": {
+      "file": "parity_water.png",
+      "sha256": "7a08d7966bbcdae2d57c7dfa0ec658a564fd42a6f42bb90cc1d55c9559bddb8b",
+      "prompt": "Seamless top-down orthographic ancient jungle temple canal water in murky olive-jade with soft organic ripples, subtle celadon-mint sky sheen, and faint underwater caustics; no mirroring."
+    },
+    "parity_stone": {
+      "file": "parity_stone.png",
+      "sha256": "ccc7c9f540a1a967c584d1b9073fec10e5a5c739df8f6f1c30d6c85cf8f89a1d",
+      "prompt": "2x2 orthographic PBR temple atlas: top-left weathered pitted cool-slate limestone, top-right velvety dark olive cushion moss turf, bottom-left rain-damp dark slate floor stone with subtle misty sheen, bottom-right dark fractured monolithic rubble core stone."
+    },
+    "parity_bronze": {
+      "file": "parity_bronze.png",
+      "sha256": "b62deb297a36d85f2010e086d87c7538d514f0959414d93e9b0b4d2cf6f1c948",
+      "prompt": "2x2 orthographic PBR temple bronze and stonework atlas: top-left dark bronze geometric stepped-square lattice backlit by cool pale-mint jungle fog, top-right deep dark recessed oxidized iron/bronze wall drainage grille, bottom-left 3D sculpted weathered limestone Greek-key fret frieze with verdigris recesses, bottom-right circular 9-blade dark iron and bronze ritual item mount seal."
+    },
+    "parity_relief": {
+      "file": "parity_relief.png",
+      "sha256": "4cde95e483dff1b459e0828973b74b44c7a1788a26ce3d377959658fe7bf0ad3",
+      "prompt": "2x2 orthographic PBR temple architectural relief atlas: top-left weathered limestone vertical scroll pillar relief, top-right recessed dark oxidized iron/bronze stepped floor drain grate, bottom-left weathered horizontal stepped-labyrinth stone cornice tablet, bottom-right dark recessed vertical fluted bronze/stone frieze."
+    }
+  },
+  "jungle_projection": {
+    "dimensions": [
+      8192,
+      4096
+    ],
+    "face_dimensions": [
+      4096,
+      4096
+    ],
+    "detail_reference": "90 degree square projections of jungle.png with FFmpeg v360, before the Quake horizontal flip.",
+    "detail_prompt": "Remaster this single square rectilinear jungle skybox face at maximum available resolution. Keep the entire reference composition precisely aligned pixel for pixel. SAME EXACT FRAME, all shapes extending through the four edges at the same positions, same straight 90-degree perspective, identical horizon, subject sizes, negative spaces, fog density, brightness and color. Do NOT recompose. Resolve the original blurry leaves, every tiny distant rainforest crown and bark with beautifully articulate natural microdetails, finely branched silhouettes, photographic leaf textures and crisp depth. Play up extremely fine definition in the existing trees only. Preserve the same quiet pale mint tropical mist, layered atmospheric depth, diffuse daylight and lifelike muted sage tones. NO new subjects or scenery, text, graphics, sun disk, shadows, architecture, birds, people or hard contrast. No fisheye, no motion blur, no borders. Output one full-bleed square photograph."
+  }
+}

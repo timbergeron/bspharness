@@ -24,7 +24,7 @@
     "use": "Inspected editable Q3 source and visual reference. Its patches and model entities are not imported. No geometry or textures from Xowoken are used in this conversion."
   },
   "textures": "Locally extracted original Quake PAK WAD2 plus original imagegen stone/slab/vine art and deterministic Quake-palette texture generators. Makkon excluded.",
-  "tools": "Checksum-pinned ericw-tools 2.0.0-alpha11 bsputil/qbsp/vis/light",
+  "tools": "The reviewed baseline used ericw-tools 2.0.0-alpha11. New conversions and builds default to ericw-tools-plus pinned in configs/tools-lock.json.",
   "repository_policy": "Only original conversion code and provenance are tracked; reference geometry, PAKs, WADs, generated MAP/BSP/LIT and screenshots stay local. Upstream assets retain their own rights.",
   "video_reference": {
     "schema": 1,

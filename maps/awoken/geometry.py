@@ -18,6 +18,9 @@ class Solids:
     """A small spatial index of the immutable, recovered opaque world."""
     def __init__(self, brushes):
         self.cells = {}
+        self.add(brushes)
+
+    def add(self, brushes):
         for b in brushes:
             lo = tuple(min(p[i] for p in b.vertices) for i in range(3))
             hi = tuple(max(p[i] for p in b.vertices) for i in range(3))
@@ -30,6 +33,19 @@ class Solids:
         return any(all(a-0.001 <= x <= b+0.001 for a,x,b in zip(lo,p,hi)) and
                    all(dot(n,p)-d <= 0.001 for n,d in planes)
                    for lo,hi,planes,_ in self.cells.get(tuple(floor(x/128) for x in p), ()))
+
+    def intersects_box(self, low, high):
+        """Conservative box vs convex brush test, including thin mid-span joints."""
+        cells = product(*(range(floor(a/128),floor(b/128)+1) for a,b in zip(low,high)))
+        for cell in cells:
+            for lo,hi,planes,_ in self.cells.get(cell, ()):
+                if any(b < c or a > d for a,b,c,d in zip(low,high,lo,hi)):
+                    continue
+                # Reject if even the nearest box corner is outside a plane.
+                if all(sum(k*(a if k >= 0 else b) for k,a,b in zip(n,low,high)) <= d+0.001
+                       for n,d in planes):
+                    return True
+        return False
 
     def continues(self, p, normals, distances, rounded, radius, walking):
         for lo,hi,planes,eligible in self.cells.get(tuple(floor(x/128) for x in p), ()):
@@ -63,7 +79,7 @@ def ease(brush, world):
     if min(size) < 8:
         return brush, []
     cuts, records = [], []
-    trim = Material("aw_trim", repeat=(128,128))
+    trim = Material("aw_trim", repeat=(128,128), projection="axial_wrap")
     for a,b in combinations(brush.faces,2):
         na,nb = normalize(a.normal),normalize(b.normal)
         if abs(dot(na,nb)) > 0.001:
@@ -84,29 +100,58 @@ def ease(brush, world):
         rounded = abs(na[2])+abs(nb[2]) < 0.001 and max(size[:2]) <= 64 and size[2] >= 128
         if radius < 1.5:
             continue
-        # Both faces must be exposed along the entire edge, not just its middle.
-        # Keep every shared structural joint intact.
+        # Check the whole contact strip for axis-aligned masonry. Leave a
+        # small endpoint margin for the continuation test below. An AABB of
+        # an angled strip can include its own brush, so retain point probes there.
+        direction = tuple((y-x)/length for x,y in zip(start,end))
         exposed = True
-        for t in (0.04,0.15,0.35,0.5,0.65,0.85,0.96):
-            p = tuple(x+(y-x)*t for x,y in zip(start,end))
-            for n,other in ((na,nb),(nb,na)):
-                q = tuple(p[i]+n[i]*1.5-other[i]*(radius+1) for i in range(3))
-                if world.occupied(q):
+        axial = all(max(map(abs,n)) > 0.999999 for n in (na,nb))
+        for n,other in ((na,nb),(nb,na)):
+            if axial:
+                points = [tuple(p[i]+sign*direction[i]*0.05+n[i]*out-other[i]*depth
+                                for i in range(3))
+                          for p,sign in ((start,1),(end,-1))
+                          for out,depth in ((0.05,0.05),(1.5,radius+1))]
+                if world.intersects_box(tuple(map(min,zip(*points))),tuple(map(max,zip(*points)))):
                     exposed = False
                     break
-            if not exposed:
+            elif any(world.occupied(tuple(x+(y-x)*t+n[i]*1.5-other[i]*(radius+1)
+                                          for i,(x,y) in enumerate(zip(start,end))))
+                     for t in (0.04,0.15,0.35,0.5,0.65,0.85,0.96)):
+                exposed = False
                 break
         if not exposed:
             continue
+        # Stone that only touches the edge corner to corner (a floor ending
+        # under a riser) covers neither face, yet the edge is what closes the
+        # seam. Easing it would open a slit through to whatever lies behind.
+        if axial:
+            points = [tuple(p[i]+sign*direction[i]*0.05+(na[i]+nb[i])*out for i in range(3))
+                      for p,sign in ((start,1),(end,-1)) for out in (0.05,0.1)]
+            touching = world.intersects_box(tuple(map(min,zip(*points))),tuple(map(max,zip(*points))))
+        else:
+            touching = any(world.occupied(tuple(x+(y-x)*t+(na[i]+nb[i])*0.05
+                                                for i,(x,y) in enumerate(zip(start,end))))
+                           for t in (0.01,0.04,0.15,0.35,0.5,0.65,0.85,0.96,0.99))
+        if touching:
+            continue
         # A cut plane spans the entire brush. If either end meets another
         # solid, easing this edge would also nick that architectural joint.
-        direction = tuple((y-x)/length for x,y in zip(start,end))
         protected=False
         for p,sign in ((start,-1),(end,1)):
             inner=tuple(p[i]+sign*direction[i]*0.5-(na[i]+nb[i])*radius*0.35 for i in range(3))
             outer=tuple(p[i]+sign*direction[i]*0.5+(na[i]+nb[i])*radius*0.35 for i in range(3))
             if (world.occupied(inner) and not world.occupied(outer) and
                     not world.continues(inner,(na,nb),(dot(na,start),dot(nb,start)),rounded,radius,walking)):
+                protected=True
+                break
+            # The cut also nips the brush edges that leave this endpoint. If
+            # another stone touches one of those corner to corner, the nick
+            # would be a pinhole at the end of their shared line.
+            tip=tuple(p[i]+sign*direction[i]*0.05 for i in range(3))
+            if any(world.occupied(tuple(tip[i]+n[i]*0.05-m[i]*depth for i in range(3))) and
+                   not world.occupied(tuple(tip[i]-n[i]*0.05-m[i]*depth for i in range(3)))
+                   for n,m in ((na,nb),(nb,na)) for depth in (0.1,radius/2)):
                 protected=True
                 break
         if protected:
@@ -156,16 +201,17 @@ def cornice(brush, world):
         across = 1-axis
         if hi[across]-lo[across] < 128 or hi[axis]-lo[axis] < 24:
             continue
-        if all(not world.occupied(tuple(face.points[1][i]+n[i]*1.5 if i==axis else
-                                        lo[i]+(hi[i]-lo[i])*t if i==across else
-                                        lo[2]+height*z for i in range(3)))
-               for t in (0.04,0.2,0.4,0.6,0.8,0.96) for z in (0.04,0.2,0.5,0.8,0.96)):
+        # A narrow brace between old probe points must keep the beam solid.
+        front = face.points[1][axis]
+        low, high = [x+0.05 for x in lo], [x-0.05 for x in hi]
+        low[axis],high[axis] = sorted(front+n[axis]*d for d in (0.05,1.5))
+        if not world.intersects_box(low, high):
             selected.append((face,n))
     if not selected:
         return (brush,), []
     profile = ((0,8),(8,0),(20,0),(26,6),(42,6),(46,2),
                (height-24,2),(height-20,0),(height-8,0),(height,8))
-    trim = Material("aw_trim",repeat=(128,128))
+    trim = Material("aw_trim", repeat=(128,128), projection="axial_wrap")
     result = []
     for (z0,d0),(z1,d1) in zip(profile,profile[1:]):
         low,high = lo[2]+z0,lo[2]+z1
@@ -178,7 +224,7 @@ def cornice(brush, world):
             # The long central fascia receives the native 3:1 carved strip.
             # Keep all profile planes and collision exactly as before.
             fascia = Material("aw_band",repeat=(3*(high-low),high-low),
-                              anchor=(0,0,high)) if z0==46 and z1==height-24 else trim
+                              anchor=(0,0,high),projection="axial_wrap") if z0==46 and z1==height-24 else trim
             faces.append(plane(normal,p,fascia))
         # Co-planar cap/outer planes are replaced, not duplicated.
         unique = {}
@@ -205,7 +251,7 @@ def profiles(arena, solids, cornices=()):
             bands.append({"center":b.interior,"faces":band,"slices":len(pieces)})
             # Only a simple rear core participates in visibility and sealing.
             # The exact shaped foreground remains solid compiler wall detail.
-            trim=Material("aw_trim",repeat=(128,128))
+            trim=Material("aw_trim", repeat=(128,128), projection="axial_wrap")
             cuts=[plane(tuple(n),tuple(f.points[1][i]-n[i]*8 for i in range(3)),trim)
                   for f in b.faces for n in [normalize(f.normal)]
                   if any(dot(n,record["normal"])>0.99999 for record in band)]

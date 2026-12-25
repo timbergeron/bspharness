@@ -64,7 +64,10 @@ class BSP:
         return self.data[offset:offset+length]
 
     def count(self, name):
-        return len(self.lump(name))//self.sizes[name]
+        # Validation calls this for each edge, face and node. Use the checked
+        # directory length so counting records never copies the whole lump.
+        _,length = self.directory[NAMES.index(name)]
+        return length//self.sizes[name]
 
     def entities(self):
         text = self.lump("entities").rstrip(b"\0").decode("latin-1")

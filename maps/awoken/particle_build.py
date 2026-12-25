@@ -1,4 +1,4 @@
-"""Add the four particle anchors to a verified BSP copy, preserving its bake."""
+"""Add the FTE particle anchors to a verified BSP copy, preserving its bake."""
 
 import argparse
 from datetime import datetime, timezone
@@ -14,7 +14,7 @@ from bspharness.assets import stage
 from bspharness.bsp import BSP, NAMES
 from bspharness.pipeline import DEFAULT_TOOLS, digest, resolve_tool, run_stage, verified_build, write_json
 from bspharness.seams import check_bsp
-from maps.awoken.particles import PADS
+from maps.awoken.particles import anchors, entity_bytes, CASCADE
 
 
 def build(reference, source, destination):
@@ -22,13 +22,14 @@ def build(reference, source, destination):
     parent=verified_build(reference)
     recipe=json.loads(source.with_suffix('.particles.json').read_text())
     original=reference.parent/(reference.stem+'.map')
-    anchors='\n'.join('{\n"classname" "light_globe"\n"origin" "'+
-                      ' '.join(map(str,p))+'"\n"light" "1"\n}\n' for p in PADS.values())
+    if recipe.get("ambient",{}) not in ({}, {k:[list(p) for p in v] for k,v in CASCADE.items()}):
+        raise ValueError("Unknown ambient particle sites")
+    expected=anchors("map_"+source.stem,bool(recipe.get("ambient")))
     if (digest(original)!=parent['source_sha256'] or
             recipe['source_sha256']!=digest(original) or
             recipe['map_sha256']!=digest(source) or
-            source.read_bytes()!=original.read_bytes()+b'\n'+anchors.encode('ascii')):
-        raise ValueError('Entity-only build requires the exact original MAP plus four declared anchors')
+            source.read_bytes()!=original.read_bytes()+entity_bytes(expected)):
+        raise ValueError('Entity-only build requires the exact original MAP plus the declared anchors')
     prt=reference.with_suffix('.prt')
     if not prt.is_file() or not prt.stat().st_size:
         raise ValueError('Reference build is missing its nonempty portal file')
@@ -59,8 +60,7 @@ def build(reference, source, destination):
             return {n:b.data[r['offset']:r['offset']+r['bytes']] for n,r in b.bspx.items()}
         if extended(before)!=extended(after):
             raise ValueError('Entity update changed the BSPX lighting/extension contract')
-        if after.entities()!=before.entities()+[
-                dict(classname='light_globe',origin=' '.join(map(str,p)),light='1') for p in PADS.values()]:
+        if after.entities()!=before.entities()+expected:
             raise ValueError('Entity update changed original gameplay entities')
         if reference.with_suffix('.lit').exists() and digest(reference.with_suffix('.lit'))!=digest(bsp.with_suffix('.lit')):
             raise ValueError('Entity update changed external colored lighting')
@@ -82,7 +82,7 @@ def build(reference, source, destination):
                   'assets_manifest_sha256':digest(asset_path),'metrics':after.metrics(),
                   'run_directory':str(destination),
                   'entity_update':dict(reference_bsp=str(reference),reference_sha256=digest(reference),
-                      scope='Four visual anchors only; all original entities and non-entity/BSPX lumps unchanged',
+                      scope=f'{len(expected)} visual anchors only; all original entities and non-entity/BSPX lumps unchanged',
                       inherited_profile=parent['profile']),
                   'artifacts':{p.name:digest(p) for p in (bsp,bsp.with_suffix('.lit')) if p.exists()},
                   'evidence':{p.name:digest(p) for p in (destination/'seams.json',
@@ -99,8 +99,8 @@ def build(reference, source, destination):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--reference',type=Path,default=ROOT/'out/awoken/final/awoken.bsp')
-    parser.add_argument('--source',type=Path,default=ROOT/'src/awoken_vortex.map')
-    parser.add_argument('--output',type=Path,default=ROOT/'out/awoken-vortex-final')
+    parser.add_argument('--reference',type=Path,default=ROOT/'out/awoken-bake/awoken/showcase/awoken.bsp')
+    parser.add_argument('--source',type=Path,default=ROOT/'src/awoken/awoken_b3.map')
+    parser.add_argument('--output',type=Path,default=ROOT/'out/awoken-b3')
     args=parser.parse_args()
     build(args.reference,args.source,args.output)
