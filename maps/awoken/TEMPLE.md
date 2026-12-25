@@ -25,6 +25,46 @@ and the jungle sky. Grilles, reliefs, fluting, lanterns and mineral stains
 are exclusive to the rebuild. The 30-file texture-only ZIP keeps the earlier
 set of paths.
 
+### B1 parity and BSP2 craft pass
+
+`awoken_b1` adds four 1024 × 1024 parity masters (`parity_water.png`,
+`parity_stone.png`, `parity_bronze.png`, `parity_relief.png`) recorded in
+`temple.json`, aligned against the 1080p Quake Champions Remixed Awoken
+capture:
+
+- Seamless non-mirrored murky olive-jade canal water (`*aw_water`) replacing
+  the four-way mirrored dark tile.
+- Velvety dark-olive cushion moss, pitted weathered limestone, rain-damp
+  slate floor sheen, and darker monolithic core rubble (`{aw_rubble`) across
+  masonry, paving, crazy flagstones, and relief carvings.
+- Cool pale-mint backlit geometric stepped-lattice passage windows
+  (`aw_lantern` + `aw_lantern_luma` + cool passage lights), dark oxidized
+  iron/bronze wall grilles (`aw_screen`), sculpted 3D weathered stone friezes
+  (`aw_fret`, `aw_coil`, `aw_trim_carved`, `aw_flute`), and a higher-detail
+  9-blade iron/bronze ritual item mount (`aw_seal` + `aw_seal_luma`).
+- Softened pale gray-sage waterline crust (`{aw_lime`) with reduced
+  `_minlight` (32), darker damp hanging roots (`{aw_roots`), tighter
+  portal-rim light blades, and deeper shadow/daylight contrast in
+  `temple_lighting()`.
+- Geometry craft pass (BSP2): tangent-projected whole-motif UV fitting across
+  all angled and wide `aw_panel`/`aw_plaque` faces (zero cropped motifs across
+  all 137 faces, verified in `northeast-tower`), stepped stone sill and crown
+  moldings on both exterior carved towers, matching concentric stone-and-bronze
+  surround on `west-arch`, tapered arch keystones/base shoes/thresholds on all
+  four hexagonal doorway faces, angle-matched plinths/bronze collars/capitals on
+  the five rotated exterior colonnade columns in `lightning` and `banana`,
+  central rocket pillar bronze necking collars, a stone-kerbed oxidized bronze
+  `floor-grille`, dark-iron unified `item-seals` blades, monolithic chamfered
+  `portal-gate` crown, real 3D oxidized-bronze grille bars and stepped corbelled
+  hoods on all eleven wall screens and backlit passage lanterns, five recessed
+  bronze-trimmed ceiling coffers in `quad`, cantilevered canal bridge corbels
+  and bronze drainage scuppers flush under the `-512` soffit feeding the bridge
+  runnels, and 3D octagonal dark-iron jump-pad containment rings with radial
+  stabilizer claws.
+- Gameplay polish: balanced ammo to 3 large `item_cells` (`spawnflags=1`) plus
+  7 spikes / 7 shells / 7 rockets, and added 3 eye-height `info_intermission`
+  cameras (`central-courtyard`, `mega`, `quad`).
+
 ### B3 visual checks
 
 Use the same camera, exposure and texture settings when comparing versions.
@@ -170,11 +210,13 @@ Organic pieces and batched trim are separate `func_illusionary` models with
 `_hulls 1`, which omits their clipping hulls. As world detail their angled
 planes exceeded BSP29's node limit.
 
-QuakeSpasm is the base engine for support, so protocol 666 or 999 and BSP2 are
-allowed. The map has more than 256 models, which already needs protocol 666.
-The temple arena uses BSP2 because the giant trees took it past the 32,767
-node and leaf limits of BSP29.
-Use the preserved earlier release for engines with the original limits.
+QuakeSpasm/QSS-M is the base engine for support, so protocol 666 or 999 and
+**BSP2** are standard. Unlike BSP29's 16-bit indices (65,535 faces and 32,767
+nodes, leaves, and clipnodes), BSP2 widens those fields to **32-bit integers**,
+removing the legacy geometry cap. The `--max-faces` and `--max-clipnodes` flags
+on BSP2 builds serve purely as generous regression guardrails against
+accidental plane-splitting explosions rather than format ceilings. Use the
+preserved earlier release for engines restricted to BSP29 limits.
 
 Grass and broad-leaf plants are nested inverted pyramids (`cup` in `ruins.py`),
 one model per plant. Every facet shows one spray that starts at the root, so
@@ -312,21 +354,21 @@ The first command builds the indexed WAD, power-of-two runtime images and
 Awoken baseline. The other commands build and test a separate original
 courtyard. The pad is a material sample with no push trigger in this room.
 
-### Building awoken_b3
+### Building awoken_b1
 
 The compiler needs an intermediate geometry bake. The public map and the
-particle script share the name `awoken_b3`. Generate into fresh paths so
-an older experiment at `src/awoken_b2.map` cannot be overwritten.
+particle script share the name `awoken_b1`. Generate into fresh paths so
+an older experiment cannot be overwritten.
 
 ```sh
 python3 maps/awoken/build.py --style temple --output src/awoken/awoken.map
-python3 -m bspharness build src/awoken/awoken.map --profile showcase \
-  --out out/awoken-bake --format bsp2 --max-faces 72000 --max-clipnodes 9800 --timeout 1800
+python3 -m bspharness build src/awoken/awoken.map --profile showcase --threads 8 \
+  --out out/awoken-bake --format bsp2 --max-faces 250000 --max-clipnodes 32000 --timeout 1800
 python3 maps/awoken/particles.py --source src/awoken/awoken.map \
-  --output src/awoken/awoken_b3.map --runtime out/awoken-b3-assets
+  --output src/awoken/awoken_b1.map --runtime out/awoken-b1-assets
 python3 maps/awoken/particle_build.py \
   --reference out/awoken-bake/awoken/showcase/awoken.bsp \
-  --source src/awoken/awoken_b3.map --output out/awoken-b3
+  --source src/awoken/awoken_b1.map --output out/awoken-b1
 ```
 
 Only package the last build. The particle generator binds the texture paths,

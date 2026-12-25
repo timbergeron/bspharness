@@ -23,6 +23,8 @@ for these cases before calling a revision finished:
 | Stacked stones flicker | Two models with faces on one plane | Running the overlap check below |
 | Paving pattern breaks along a line | Two layouts butted together | Walking across every change of floor |
 | A gate does nothing | Built as scenery at a one-way exit | Using everything that looks usable |
+| Carved tower panel is cropped mid-motif | World-aligned repeat on an angled or wide facade | Sighting each exterior tower face straight-on |
+| Water stream emerges from bare concrete | Spout modeled at emitter Z inside a solid slab above the soffit | Checking the close-up view where particles actually exit geometry |
 
 A strange line in a screenshot can also be the camera standing inside a wall.
 Check the camera position against the collision hull before hunting a map bug.
@@ -52,10 +54,23 @@ Check the camera position against the collision hull before hunting a map bug.
   under 40 square units, so close views still matter.
 - A stray nearby plane in a batched model can shave an edge. If a clean edge
   shows a bright line, move that piece to its own model.
+- When adding corbels, brackets or trim near an existing horizontal string
+  course, start them flush at the world wall (`wall` to `wall + reach*sign`)
+  rather than embedding them by `wall - sign`. Existing string-course slabs
+  often share `wall - sign`, producing zero-gap cross-model overlaps caught by
+  `bspharness.overlaps`.
+- Keep crossed 3D sub-elements (such as vertical grille bars vs horizontal tie
+  bars, or jump-pad containment rings vs radial claws) in separate `_hulls "1"`
+  model groups so qbsp never cross-splits them.
 
-QuakeSpasm is the support base, so BSP2 and protocol 666 or 999 are allowed.
-A face budget exists to catch accidents. When a jump comes from wanted detail,
-raise the budget; when it comes from pieces cutting each other, fix the split.
+QuakeSpasm/QSS-M is the support base, so **BSP2** (32-bit face, node, leaf, and
+clipnode indices — removing BSP29's 16-bit 65,535-face and 32,767-node/clipnode
+ceilings) and protocol 666 or 999 are standard for detailed arenas. Do not
+artificially cap BSP2 architectural detail at a BSP29-sized ceiling: use high
+`--max-faces` / `--max-clipnodes` guardrails (for example `250000` / `32000`)
+strictly to catch accidental cross-cutting splits inside a model. Keep
+non-touching layers in separate `_hulls "1"` `func_illusionary` models so
+framerate and compile times stay fast.
 
 ## Keep play intact under the decoration
 
@@ -68,6 +83,13 @@ raise the budget; when it comes from pieces cutting each other, fix the split.
 - Before placing a prop, check the route, nearby items and the floor below it.
   Q2 box items also turn about a corner in Quake, so drop their yaw.
 - Anything that looks like a door or portal should work or be visibly sealed.
+- Audit Q1 weapon burn rates after converting Q2 ammo entities. Mapping Q2
+  `ammo_cells` to nails while only Q2 `ammo_slugs` becomes `item_cells` leaves
+  `weapon_lightning` (10 cells/sec) starved on one side of the map.
+- Include at least one `info_intermission` camera with `mangle` (`pitch yaw roll`).
+  Stock Quake's `FindIntermission()` falls back to `info_player_start` when none
+  is present. Intermission draws with `view_ofs = 0`, so add `+22` to Z when
+  reusing a `setpos` camera origin.
 
 ## Match a reference by measuring
 
@@ -112,6 +134,12 @@ whether nearby pickups remain legible throughout the sequence.
   walls through shared edges. See [MATERIALS.md](MATERIALS.md).
 - Use a texture at one scale wherever its faces meet, or the seam audit fails.
 - End a directional pattern on whole motifs, or cover the change with a border.
+  On angled or wide exterior facades (such as 45-degree or octagonal towers),
+  project panels on surface-tangent axes fitted to an exact integer column count
+  (`cols = max(1, round(span / (height / 2)))`, `repeat = (span / cols, height)`)
+  so reliefs never crop at edges.
+- Avoid four-way mirrored tiling on water surfaces; wrap murky water textures
+  with a toroidal cross-fade so canals never show kaleidoscope seams.
 - Read the scope of the seam report. Awoken B3 passed 47,023 shared-edge
   checks but still reported 1,568 material boundaries and 5,639 unchecked
   wall corners. Inspect the joins in the engine, especially wet stone against
@@ -153,6 +181,26 @@ water frames, four new sprites and one script.
 - Keep the previous archive as a way back. Before clearing a build cache,
   read every ZIP entry to check its CRC and match each loose file to an
   archived copy by SHA-256. Reused beta names can refer to different maps.
+
+## Record smooth 60 fps QSS-M flythroughs
+
+Use `python3 -m bspharness.flythrough` rather than hand-flying or screen-recording
+live gameplay:
+
+- Interpolate 3D `eye(t)` and `look_target(t)` Catmull-Rom splines separately
+  and compute `(pitch, yaw, 0)` analytically from `target - eye` to avoid Euler
+  angle wrap flips and gimbal snaps around corners.
+- Validate every sampled eye position against world solids (at least 18 units
+  of clearance) before launching the engine, and subtract `22` from `eye_z` when
+  emitting `setpos` (which places player feet, not eye height).
+- Chain scripts in 120-frame chunks (`exec fly_00.cfg` → `fly_01.cfg` → …) so
+  long 60 fps captures never overflow Quake's command buffer.
+- Keep `host_framerate 0.016666667` (exact 1.0× 60 fps particle physics) while
+  pacing wall-clock rendering with `host_maxfps 16`; uncapped Metal/OpenGL
+  rendering outpaces QSS-M's async PNG writer and drops frames with
+  `Screenshot queue is busy`.
+- Sort QSS-M's timestamped screenshots numerically by `(timestamp, int(suffix or 1))`
+  so `_10.png` never sorts before `_2.png` during FFmpeg assembly.
 
 Particle lessons are in [PARTICLES.md](PARTICLES.md), including steady light
 rays, map emitters and why randomly shortened effects pop in.

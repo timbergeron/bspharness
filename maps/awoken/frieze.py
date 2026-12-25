@@ -280,14 +280,29 @@ def bars(rows):
 
 
 def grille(survey, stats):
-    """A key-pattern drain set flush in the corridor paving."""
+    """A framed bronze key-pattern drain set flush in the corridor paving."""
     x,y,z = GRILLE
     rows = pattern()
     w,h = CELL*len(rows[0]),CELL*len(rows)
     x0,y1 = x-w/2,y+h/2
-    pieces = [box(x0,y1-h,z-1,x0+w,y1,z+0.2,texture="skip",top=IRON)]
+    x1,y0 = x0+w,y1-h
+    # Stepped stone kerb and bronze rebate frame around the recessed iron bed.
+    frame,lip = 5.0,1.8
+    pieces = [
+        box(x0,y0,z-1,x1,y1,z+0.25,texture="skip",top=IRON),
+        box(x0-frame,y1+lip,z-1,x1+frame,y1+frame,z+1.35,texture=TRIM),
+        box(x0-frame,y0-frame,z-1,x1+frame,y0-lip,z+1.35,texture=TRIM),
+        box(x0-frame,y0-lip,z-1,x0-lip,y1+lip,z+1.35,texture=TRIM),
+        box(x1+lip,y0-lip,z-1,x1+frame,y1+lip,z+1.35,texture=TRIM),
+        box(x0-lip,y1,z-1,x1+lip,y1+lip,z+1.0,texture=BRONZE),
+        box(x0-lip,y0-lip,z-1,x1+lip,y0,z+1.0,texture=BRONZE),
+        box(x0-lip,y0,z-1,x0,y1,z+1.0,texture=BRONZE),
+        box(x1,y0,z-1,x1+lip,y1,z+1.0,texture=BRONZE),
+    ]
+    inset = 0.45
     for a,b,c,d in bars(rows):
-        pieces.append(box(x0+a*CELL,y1-d*CELL,z-1,x0+c*CELL,y1-b*CELL,z+0.8,texture="skip",top=WORN))
-    survey.taken.append(((x0-6,y1-h-6,z),(x0+w+6,y1+6,z+12)))
-    stats["floor_grille_bars"] += len(pieces)-1
+        pieces.append(box(x0+a*CELL+inset,y1-d*CELL+inset,z+0.25,
+                          x0+c*CELL-inset,y1-b*CELL-inset,z+1.05,texture=BRONZE))
+    survey.taken.append(((x0-frame-2,y0-frame-2,z),(x1+frame+2,y1+frame+2,z+12)))
+    stats["floor_grille_bars"] += len(pieces)-9
     return pieces

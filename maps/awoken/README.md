@@ -18,11 +18,11 @@ The optional [temple style](TEMPLE.md) supplies original replacement materials
 and a playable test courtyard. It uses the same colored lighting
 contract, but needs BSP2 (see its guide). It requires the local masters listed in [temple.json](temple.json).
 
-The [current temple release](TEMPLE.md#b3-visual-checks) is **awoken_b3**.
+The [current temple release](TEMPLE.md#b1-parity-and-bsp2-craft-pass) is **awoken_b1**.
 Extract the maps, textures, gfx and particles directories from
-`dist/awoken_b3.zip` together. In QSS-M set `r_part_mapemitters 1` and run
-`map awoken_b3`. Use a fresh game directory to avoid collisions with earlier
-experiments that used the same name. See [the B3 build](TEMPLE.md#building-awoken_b3)
+`dist/awoken_b1.zip` together. In QSS-M set `r_part_mapemitters 1` and run
+`map awoken_b1`. Use a fresh game directory to avoid collisions with earlier
+experiments that used the same name. See [the temple build](TEMPLE.md#building-awoken_b1)
 and [engine checks](PARTICLES.md#checking-awoken_b3) for the release procedure.
 
 The [verified baseline](baseline.json) records the previous video pass's BSP/LIT hashes,
@@ -144,8 +144,7 @@ python3 -m bspharness qa out/awoken/final/awoken.bsp \
   --engine /path/to/QSS-M --gamedir awoken_final_cameras --timeout 600
 ```
 
-For the temple style use `--profile showcase --format bsp2 --max-faces 72000 --max-clipnodes 9800` and the
-matching `out/awoken/showcase/` paths; see [the temple guide](TEMPLE.md).
+For the temple style use `--profile showcase --format bsp2 --max-faces 250000 --max-clipnodes 32000` (BSP2 removes BSP29's 16-bit 65,535-face / 32,767-node limits; these flags are high regression guardrails rather than format ceilings) and the matching `out/awoken/showcase/` paths; see [the temple guide](TEMPLE.md).
 Pass that BSP to `particle_build.py` with `--reference`.
 
 Final uses full VIS and `-extra4`, with external LIT and embedded RGB. For

@@ -19,6 +19,7 @@ from maps.awoken.weather import blades
 
 TRIM = Material("aw_trim",repeat=(128,128),projection="axial_wrap")
 BRONZE = Material("aw_metal",repeat=(128,128),projection="axial_wrap")
+IRON = Material("aw_iron",repeat=(128,128),projection="axial_wrap")
 
 WATER = -728
 # (axis, wall, sign, u, z): centers where facing has come away. No two share
@@ -161,8 +162,8 @@ def seals(arena, survey, stats):
             return [(x+r*cos((k+0.5)*pi/12),y+r*sin((k+0.5)*pi/12)) for k in range(24)]
         inset = radius-1
         art = Material("aw_seal",repeat=(2*inset,2*inset),anchor=(x-inset,y+inset,level))
-        pieces.append(prism(ring(radius),level-0.5,level+0.5,2,BRONZE))
-        pieces.append(prism(ring(inset),level+0.5,level+1.5,2,BRONZE,top=art))
+        pieces.append(prism(ring(radius),level-0.5,level+0.6,2,IRON))
+        pieces.append(prism(ring(inset),level+0.6,level+1.5,2,BRONZE,top=art))
         pieces += blades(x,y,radius,level)
         places.append((x,y,radius+5))
         stats["item_seals"] += 1
@@ -367,6 +368,122 @@ def blind_door(axis, wall, sign, u, bottom, stats, width=100, height=150, recess
     pieces += [badge(q*(width/2+10),height*0.36,6,9.5,"aw_plaque") for q in (-1,1)]
     stats["blind_doors"] += 1
     return pieces
+
+
+def architectural(stats):
+    """BSP2 3D sculptural architecture: recessed window bars, quad ceiling coffers,
+    canal bridge corbels/bronze drainage spouts, and jump-pad containment rings.
+
+    Returns separate non-touching brush groups so qbsp never cuts bars against
+    frames or rings against claws. Every piece belongs to _hulls 1 models.
+    """
+    vertical_bars,horizontal_bars,coffers,corbels,pad_rings,pad_claws = [],[],[],[],[],[]
+
+    # 1. Real 3D oxidized-bronze / iron bars standing proud inside every
+    # recessed wall drainage screen and backlit passage lantern.
+    # Depth 3.7..5.3 clears the panel inset at depth 3.0 and stays inside jambs at 7.0.
+    grilles = (
+        (1,1344,-1,2072,-576,-432,56,4,False),
+        (1,1344,-1,2328,-576,-432,56,4,False),
+        (1,1536,1,1008,-708,-580,52,4,False),
+        (0,736,1,1540,-712,-584,52,4,False),
+        (0,1760,-1,866,-474,-364,56,4,False),
+        (0,1760,-1,1016,-474,-364,56,4,False),
+        (0,1760,-1,1166,-474,-364,56,4,False),
+        (0,2016,-1,1508,-708,-622,34,3,False),
+        (0,2016,-1,1632,-708,-622,34,3,True),
+        (0,2016,-1,1772,-708,-622,34,3,True),
+        (1,1856,-1,1868,-708,-622,36,3,False),
+    )
+    for axis,wall,sign,center,bottom,top,width,cols,lantern in grilles:
+        finish = IRON if lantern else BRONZE
+        lo_v,hi_v = sorted((wall+3.7*sign,wall+5.2*sign))
+        lo_h,hi_h = sorted((wall+5.25*sign,wall+6.25*sign))
+        r = width/2 - 2.0
+        for i in range(cols):
+            u = center - r + (2*r)*(i+0.5)/cols
+            b_bounds = (lo_v,u-1.1,bottom+1.5,hi_v,u+1.1,top-1.5) if axis==0 else (u-1.1,lo_v,bottom+1.5,u+1.1,hi_v,top-1.5)
+            vertical_bars.append(box(*b_bounds,texture=finish))
+        # Two stepped horizontal tie bars (in a separate model group so bars never cross-split).
+        h_span = top-bottom
+        for frac in (0.28,0.72) if not lantern else (0.25,0.50,0.75):
+            zc = bottom + h_span*frac
+            h_bounds = (lo_h,center-r-1,zc-1.1,hi_h,center+r+1,zc+1.1) if axis==0 else (center-r-1,lo_h,zc-1.1,center+r+1,hi_h,zc+1.1)
+            horizontal_bars.append(box(*h_bounds,texture=finish))
+        stats["grille_3d_frames"] += 1
+
+    # 2. Quad colonnade recessed bronze-trimmed ceiling coffers (5 bays, soffit at z=-288).
+    for y0 in (1056,1216,1376,1536,1696):
+        y1 = y0+128
+        x0,x1 = 330,470
+        # Outer stepped stone coffer molding (4 non-overlapping rails).
+        coffers += [
+            box(x0,y0+8, -295,x1,y0+18,-287.5,texture=TRIM),
+            box(x0,y1-18,-295,x1,y1-8, -287.5,texture=TRIM),
+            box(x0,y0+18,-295,x0+10,y1-18,-287.5,texture=TRIM),
+            box(x1-10,y0+18,-295,x1,y1-18,-287.5,texture=TRIM),
+        ]
+        # Inner dark bronze recessed fillet molding.
+        coffers += [
+            box(x0+12,y0+20,-292,x1-12,y0+24,-287.5,texture=BRONZE),
+            box(x0+12,y1-24,-292,x1-12,y1-20,-287.5,texture=BRONZE),
+            box(x0+12,y0+24,-292,x0+16,y1-24,-287.5,texture=BRONZE),
+            box(x1-16,y0+24,-292,x1-12,y1-24,-287.5,texture=BRONZE),
+        ]
+        # Central carved stone rosette boss.
+        mx,my = (x0+x1)/2,(y0+y1)/2
+        boss = Material("aw_plaque",repeat=(28,28),anchor=(mx-14,my+14,-291))
+        coffers.append(box(mx-14,my-14,-291.5,mx+14,my+14,-287.5,texture=BRONZE,bottom=boss))
+        stats["quad_coffers"] += 1
+
+    # 3. Cantilevered bridge corbels & bronze drainage scuppers feeding the bridge runnels.
+    # Twin bronze U-channel spouts flush under the z=-512 bridge soffit where the
+    # water runnels emerge at x=1398 and x=1512, y=1405.
+    for sx in (1398,1512):
+        corbels += [
+            box(sx-6,1401,-518,sx+6,1408,-516,texture=BRONZE),          # spout bed
+            box(sx-6,1401,-516,sx-3.8,1408,-512,texture=BRONZE),        # left cheek
+            box(sx+3.8,1401,-516,sx+6,1408,-512,texture=BRONZE),        # right cheek
+            box(sx-8,1404,-524,sx+8,1408,-518,texture=TRIM),            # stone escutcheon
+        ]
+        stats["drainage_spouts"] += 1
+    # Stepped 3-tier cantilever corbels carrying the overhanging walkway soffits
+    # (z=-512) down to the string course (z=-555) on the central bridge (y=1408, 1536),
+    # plus beam corbels in the flooded passage (x=1728, 1984 at y=1552, 1744).
+    for cx in (1360,1456,1552):
+        for wall,sign in ((1408,-1),(1536,1)):
+            for step,z0,z1,reach in ((0,-524,-512,14),(1,-538,-524,9.5),(2,-553,-538,5.5)):
+                lo,hi = sorted((wall,wall+reach*sign))
+                corbels.append(box(cx-9+step,lo,z0,cx+9-step,hi,z1,texture=TRIM))
+            stats["bridge_corbels"] += 1
+    for cy in (1552,1744):
+        for wall,sign in ((1728,1),(1984,-1)):
+            for step,z0,z1,reach in ((0,-614,-600,14),(1,-626,-614,9),(2,-636,-626,5)):
+                lo,hi = sorted((wall,wall+reach*sign))
+                corbels.append(box(lo,cy-10+step,z0,hi,cy+10-step,z1,texture=TRIM))
+            stats["bridge_corbels"] += 1
+
+    # 4. Sculpted 3D dark-iron jump-pad octagonal containment rings & 4 radial claws.
+    # Strictly inside each pad's own footprint so zero claws touch alcove walls.
+    for px,py,top,r in ((1408,1904,-726.5,48),(768,848,-726.5,48),
+                        (688,1696,-726.5,48),(1904,1008,-715.5,40)):
+        r_in,r_out = r-6.2,r-0.8
+        for k in range(8):
+            a0,a1 = k*pi/4+0.03,(k+1)*pi/4-0.03
+            quad = [(px+r_in*cos(a0),py+r_in*sin(a0)),(px+r_out*cos(a0),py+r_out*sin(a0)),
+                    (px+r_out*cos(a1),py+r_out*sin(a1)),(px+r_in*cos(a1),py+r_in*sin(a1))]
+            pad_rings.append(prism(quad,top-0.5,top+2.2,2,IRON))
+        for k in range(4):
+            a = k*pi/2+pi/4
+            da = 0.14
+            claw = [(px+(r-11)*cos(a-da*0.55),py+(r-11)*sin(a-da*0.55)),
+                    (px+(r-0.6)*cos(a-da),py+(r-0.6)*sin(a-da)),
+                    (px+(r-0.6)*cos(a+da),py+(r-0.6)*sin(a+da)),
+                    (px+(r-11)*cos(a+da*0.55),py+(r-11)*sin(a+da*0.55))]
+            pad_claws.append(prism(claw,top+2.25,top+4.4,2,BRONZE))
+        stats["pad_containment_rings"] += 1
+
+    return vertical_bars,horizontal_bars,coffers,corbels,pad_rings,pad_claws
 
 
 def finish(arena, survey, solids, stats):

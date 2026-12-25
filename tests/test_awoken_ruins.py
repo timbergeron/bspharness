@@ -277,6 +277,56 @@ class GalleryDetailTests(unittest.TestCase):
             self.assertEqual("angle" in keys,not changed)
         self.assertFalse(square_box_item({"classname":"item_cells"}))
 
+    def test_angled_and_wide_panels_fit_whole_motifs_without_cropping(self):
+        from bspharness import Material
+        from bspharness.kits import prism
+        # Rotated 45-degree monument band like NE tower b=733 (271.5 x 128).
+        tower = prism(((0,192),(192,0),(320,128),(128,320)),-500,-372,2,"aw_panel")
+        library = {"aw_panel":{"width":128,"height":256},"aw_plaque":{"width":128,"height":128}}
+        for face in tower.faces:
+            n = normalize(face.normal)
+            if abs(n[2]) >= 0.001:
+                continue
+            verts = tower.face_vertices(face)
+            u_axis,_ = Material("aw_panel",projection="surface").axes(n)
+            us = [dot(u_axis,p) for p in verts]
+            span = max(us)-min(us)
+            bottom,top = min(p[2] for p in verts),max(p[2] for p in verts)
+            height = top-bottom
+            d = dot(n,verts[0])
+            anchor = (n[0]*d+u_axis[0]*min(us),n[1]*d+u_axis[1]*min(us),top)
+            cols = max(1,round(span/(height/2)))
+            mapped = Material("aw_panel",repeat=(span/cols,height),anchor=anchor,projection="surface").map_face(face,library)
+            uvs = [mapped.uv(p) for p in verts]
+            self.assertAlmostEqual(min(u for u,_ in uvs)/128,0.0,places=4)
+            self.assertAlmostEqual(max(u for u,_ in uvs)/128,float(cols),places=4)
+            self.assertAlmostEqual(min(v for _,v in uvs)/256,0.0,places=4)
+            self.assertAlmostEqual(max(v for _,v in uvs)/256,1.0,places=4)
+
+    def test_bsp2_architectural_groups_stay_separate_and_bounded(self):
+        from collections import Counter
+        from maps.awoken.details import architectural
+        stats = Counter()
+        groups = architectural(stats)
+        self.assertEqual(len(groups),6)
+        vbars,hbars,coffers,corbels,rings,claws = groups
+        self.assertEqual(stats["grille_3d_frames"],11)
+        self.assertEqual(stats["quad_coffers"],5)
+        self.assertEqual(stats["drainage_spouts"],2)
+        self.assertEqual(stats["bridge_corbels"],10)
+        self.assertEqual(stats["pad_containment_rings"],4)
+        self.assertGreater(len(vbars),30)
+        self.assertGreater(len(hbars),20)
+        # Central bridge corbels sit strictly above the z=-555 stringcourse and below z=-512.
+        for b in corbels:
+            xs = [p[0] for p in b.vertices]
+            zs = [p[2] for p in b.vertices]
+            if max(xs) < 1600 and max(zs) < -500:
+                self.assertGreaterEqual(min(zs),-553.1)
+                self.assertLessEqual(max(zs),-511.9)
+        self.assertEqual(len(rings),32)
+        self.assertEqual(len(claws),16)
+
 
 if __name__=="__main__":
     unittest.main()

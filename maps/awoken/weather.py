@@ -435,13 +435,14 @@ def turf(survey, solids, stats, limit=420):
 
 def blades(x, y, radius, level):
     """Hooked iron blades round a floor seal, as if it could still turn."""
+    iron = Material("aw_iron",repeat=(128,128),projection="axial_wrap")
     pieces = []
     for k in range(9):
         a = k*2*pi/9+0.15
         def at(r, t):
             return (x+r*cos(a+t),y+r*sin(a+t))
         pieces.append(prism((at(radius-2.2,0),at(radius-0.6,0.10),at(radius+4.6,0.44),at(radius-1.4,0.52),at(radius-3.0,0.28)),
-                            level-0.5,level+1.8,2,BRONZE))
+                            level-0.5,level+1.8,2,iron))
     return pieces
 
 

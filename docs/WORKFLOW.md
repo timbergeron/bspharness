@@ -212,6 +212,23 @@ adaptation, gamma/contrast 1, trilinear textures, normal lightmaps, and a
 hidden weapon/HUD, and retain camera coordinates and engine hashes.
 Keep the approved QA directory as a local baseline.
 
+## Record a smooth 60 fps flythrough preview
+
+```sh
+python3 -m bspharness.flythrough out/my_map/final/my_map.bsp \
+  --waypoints src/my_map.flythrough.json \
+  --engine /path/to/QSS-M --basedir /path/to/quake \
+  --output dist/my_map-preview.mp4
+```
+
+Supply a JSON list of `{"eye": [x, y, z], "target": [x, y, z], "seconds": 1.5}`
+waypoints. `bspharness.flythrough` samples smooth Catmull-Rom 3D eye and target
+splines at native 60 fps, checks every frame against world solids for 18-unit
+clearance, stages chained 120-frame QSS-M scripts paced at `host_maxfps 16`
+with fixed `host_framerate 1/60` (so particles run at 1.0× real time without
+overrunning QSS-M's async PNG writer), sorts screenshots numerically, and
+encodes a `+faststart` H.264 `yuv420p` MP4 via FFmpeg.
+
 ## Package
 
 ```sh

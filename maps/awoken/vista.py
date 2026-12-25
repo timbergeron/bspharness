@@ -46,13 +46,15 @@ def gate(arena):
              *pair(((26,122),(40,106),(40,122)),-11,11),
              box(cx-46,cy-14,floor,cx+46,cy+15,floor+7,texture=TRIM)]
     arena.detail(*solid)
+    bronze = Material("aw_metal",repeat=(128,128),projection="axial_wrap")
     trim = [*pair(((60,48),(71,56),(71,84),(60,92)),-8,8),           # knuckles
             *plate(44,56,40,72,11,14),*plate(44,56,78,112,11,14),    # armor plates
             *plate(44,56,40,72,-14,-11),
             *plate(14,34,126,142,11,14),block(((-9,120),(9,120),(6,150),(-6,150)),11,16),
-            block(((-7,146),(7,146),(5,160),(-5,160)),-8,8)]
-    for u in (18,33):
-        trim += pair(((u-5,146),(u+5,146),(u+4,154),(u-4,154)),-9,9)
+            # Monolithic chamfered stepped crown replacing boxy crenellations.
+            block(((-42,146),(42,146),(30,155),(-30,155)),-10,10),
+            block(((-22,155),(22,155),(15,159),(-15,159)),-8,8,bronze),
+            block(((-12,159),(12,159),(8,163),(-8,163)),-7,7)]
     # Lit channels down both inner jambs, set in from the front edge.
     for sign in (-1,1):
         lamp = Material("aw_light",repeat=(96,24),anchor=(0,cy-4,floor+104),projection="surface")

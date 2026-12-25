@@ -13,7 +13,7 @@ from bspharness.geometry import Brush, Face, cross, dot, normalize, vector
 from bspharness.kits import prism
 from maps.awoken.geometry import Solids
 from maps.awoken.masonry import REPEAT, layout
-from maps.awoken.details import fallen_facing, finish
+from maps.awoken.details import architectural, fallen_facing, finish
 from maps.awoken import frieze, weather
 
 TRIM = Material("aw_trim",repeat=(128,128),projection="axial_wrap")
@@ -930,6 +930,7 @@ def ruins(arena, solids):
     details += crown+drain
     boulders += alcove
     carved,lips,masked,plants,leafy = finish(arena,survey,solids,stats)
+    vbars,hbars,coffers,corbels,pad_rings,pad_claws = architectural(stats)
     tufts += leafy
     details += carved
     # Isolate the salt from foliage so only the water's edge receives
@@ -986,7 +987,8 @@ def ruins(arena, solids):
     # Masonry and pottery, batched by neighborhood so PVS still culls them.
     # Stair lips stay apart: a stud's plane grazing a lip's corner makes qbsp cut
     # a sliver there and weld the edge out of plane, which draws a bright line.
-    for group,keys in ((pots,{"_phong":"1","_phong_angle":"50"}),(details,{}),(lips,{}),(stones,{}),(boulders,{"_phong":"1","_phong_angle":"70"})):
+    for group,keys in ((pots,{"_phong":"1","_phong_angle":"50"}),(details,{}),(lips,{}),(stones,{}),(boulders,{"_phong":"1","_phong_angle":"70"}),
+                       (vbars,{}),(hbars,{}),(coffers,{}),(corbels,{}),(pad_rings,{}),(pad_claws,{})):
         cells = {}
         for brush in group:
             cells.setdefault(tuple(int(q//512) for q in brush.interior[:2]),[]).append(brush)

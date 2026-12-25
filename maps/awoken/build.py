@@ -241,11 +241,19 @@ def generate(reference, stock_wad, output, style="video"):
             if mapped in ("item_health","item_shells","item_spikes","item_rockets","item_cells"):
                 # Q2 authored item centers; id1 ammo/health use a 0..32 box.
                 p=(p[0]-16,p[1]-16,p[2])
+            if mapped=="item_spikes" and tuple(map(round,p)) in ((944,2000,-552),(1984,496,-584)):
+                mapped="item_cells"; keys["spawnflags"]="1" # supply LG across both halves (7/7/7 + 3 large cells)
             if name=="item_armor_combat" and p[0]<1000:mapped="item_armorInv"
             arena.entity(mapped,p,**keys)
             changes[name+" -> "+mapped]+=1
             if name=="info_player_deathmatch":
                 arena.light((p[0],p[1],p[2]+104),180,(195,215,240))
+    # Match-end intermission cameras (eye height = camera origin + 22u view_ofs).
+    for origin,mangle in (((1744,1088,-298),"16 160 0"),
+                          ((1576,2110,-502),"-6 226 0"),
+                          ((650,1540,-459),"-9 167 0")):
+        arena.entity("info_intermission",origin,mangle=mangle)
+    changes["info_intermission cameras added"]=3
     # Discard emitters buried behind another recovered solid, rather than
     # nudging lights through walls and lighting the wrong room.
     solid_planes=[(Bounds(tuple(min(p[i] for p in b.vertices) for i in range(3)),
@@ -414,6 +422,7 @@ def generate(reference, stock_wad, output, style="video"):
             arena.camera("floor-grille",(1752,548,-552),(36,358,0))
             arena.camera("blocked-niche",(850,1180,-660),(-4,92,0))
             arena.camera("branch-tangle",(1500,1700,-460),(-38,160,0))
+            arena.camera("northeast-tower",(2450,1970,-520),(-14,45,0))
             # Corresponding vistas in the nine-view reference gallery.
             arena.camera("lightning",(2106,950,-570),(-12,43,0))
             arena.camera("passage",(1748,1810,-692),(-5,318,0))
@@ -526,17 +535,32 @@ def generate(reference, stock_wad, output, style="video"):
                     face=replace(face,texture=Material("aw_wmoss",repeat=(256,256),family="ashlar",projection="axial_wrap"))
                 elif name=="aw_pave" and (damp or wet):
                     face=replace(face,texture=Material("aw_fwet" if wet else crazed or "aw_fmoss",repeat=(256,256) if style=="temple" else (128,128),family="paving"))
-                elif name=="aw_panel" and abs(normalize(face.normal)[2])<0.001:
+                elif name=="aw_panel":
+                    n=normalize(face.normal)
                     verts=brush.face_vertices(face)
-                    across=1 if abs(normalize(face.normal)[0])>0.99 else 0
-                    lo=min(p[across] for p in verts);hi=max(p[across] for p in verts)
-                    bottom=min(p[2] for p in verts);top=max(p[2] for p in verts)
-                    if hi-lo>=16 and top-bottom>=32:
-                        square=0.8<(hi-lo)/(top-bottom)<1.25
-                        width=top-bottom if square else (top-bottom)/2
-                        anchor=list(center);anchor[across]=(lo+hi-width)/2;anchor[2]=top
-                        face=replace(face,texture=Material("aw_plaque" if square else "aw_panel",
-                                                          repeat=(width,top-bottom),anchor=tuple(anchor)))
+                    if abs(n[2])>=0.001:
+                        if style=="temple":
+                            face=replace(face,texture=Material("aw_trim",repeat=(256,256),projection="axial_wrap"))
+                    else:
+                        u_axis,_=Material("aw_panel",projection="surface").axes(n)
+                        us=[dot(u_axis,p) for p in verts]
+                        s0,s1=min(us),max(us)
+                        span=s1-s0
+                        bottom=min(p[2] for p in verts);top=max(p[2] for p in verts)
+                        height=top-bottom
+                        if span>=24 and height>=32:
+                            d=dot(n,verts[0])
+                            anchor=(n[0]*d+u_axis[0]*s0,n[1]*d+u_axis[1]*s0,top)
+                            square=0.78<=span/height<=1.28
+                            if square:
+                                face=replace(face,texture=Material("aw_plaque",repeat=(span,height),
+                                                                  anchor=anchor,projection="surface"))
+                            else:
+                                cols=max(1,round(span/(height/2)))
+                                face=replace(face,texture=Material("aw_panel",repeat=(span/cols,height),
+                                                                  anchor=anchor,projection="surface"))
+                        elif style=="temple":
+                            face=replace(face,texture=Material("aw_trim",repeat=(256,256),projection="axial_wrap"))
                 material_counts[face.texture]+=1
                 faces.append(face)
             brush.faces=tuple(faces)

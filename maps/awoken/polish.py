@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 from heapq import heappop, heappush
-from math import sqrt
+from math import cos, pi, sin, sqrt
 
 from bspharness import Material
 from bspharness.geometry import Brush, Face, dot, normalize, vector
@@ -274,7 +274,7 @@ def temple_details(arena):
     pieces = []
 
     def panel(axis,wall,sign,center,bottom,top,width,name,rows=1):
-        """A recessed panel with paired jambs and projecting sill and cap."""
+        """A deeply framed panel with corbelled sill brackets and stepped cornice hood."""
         side = (("west","east"),("south","north"))[axis][sign>0]
         def slab(u0,u1,z0,z1,depth,finish=trim,face=None):
             low,high=sorted((wall-sign,wall+depth*sign))
@@ -288,10 +288,17 @@ def temple_details(arena):
         slab(-r,r,bottom,top,3,bronze,inset)
         slab(-r-6,-r,bottom,top,7)
         slab(r,r+6,bottom,top,7)
-        for z in (bottom-8,top):
-            slab(-r-9,r+9,z,z+8,9)
-        slab(-r-6,r+6,top+8,top+11,6,bronze)
+        # Projecting sill with twin sculpted console brackets beneath it.
+        slab(-r-9,r+9,bottom-8,bottom,9)
         slab(-r-6,r+6,bottom-11,bottom-8,6,bronze)
+        if width >= 30 and bottom > -710:
+            for side_sign in (-1,1):
+                u0,u1 = sorted((side_sign*(r+5),side_sign*(r-2)))
+                slab(u0,u1,bottom-16,bottom-8,7.5)
+        # Stepped overhanging cornice hood with recessed bronze drip band.
+        slab(-r-9,r+9,top,top+3,9)
+        slab(-r-11,r+11,top+3,top+9,11)
+        slab(-r-7,r+7,top+9,top+12,7,bronze)
 
     # West side of the main court. Stop above the lower passage lintel.
     for y in (964,1204):
@@ -315,19 +322,47 @@ def temple_details(arena):
         pieces.append(box(1183,y0,-706,1190,y1,-701,texture=bronze))
     for x0,x1 in ((960,1056),(1056,1184)):
         pieces.append(box(x0,1756,-735,x1,1761,-706,texture=trim))
-    # Two concentric stone rebates follow the six-sided rocket opening.
-    # Their inner edges stay clear of the recovered passage in all slices.
+    # Two concentric stone rebates follow the six-sided rocket opening on both sides,
+    # crowned with tapered keystones, base plinth shoes, and flush thresholds.
     def outline(d):
         return [(704-d,-608),(704-d,-512),(736-d/2,-448+d),
                 (800+d/2,-448+d),(832+d,-512),(832+d,-608)]
-    for inner,outer,depth,finish in ((0,5,4,bronze),(5,22,10,trim),(22,26,5,bronze)):
-        a,b=outline(inner),outline(outer)
-        for i in range(5):
-            pieces.append(prism((a[i],a[i+1],b[i+1],b[i]),1055,1056+depth,0,finish))
-    panel(0,1056,1,768,-409,-361,48,"aw_plaque")
-    for y in (688,848):
-        pieces.append(box(1056,y-12,-537,1069,y+12,-513,texture=trim,
-                          east=Material("aw_plaque",repeat=(24,24),anchor=(1056,y-12,-513))))
+    def arch_craft(axis,wall,sign,center):
+        # Tapered trapezoidal keystone wedge + bronze clasp at arch crown.
+        lo,hi=sorted((wall-sign,wall+13*sign))
+        key=((center-11,-451),(center+11,-451),(center+16,-419),(center-16,-419))
+        pieces.append(prism(key,lo,hi,axis,trim))
+        lo_b,hi_b=sorted((wall+11*sign,wall+14.5*sign))
+        clasp=((center-6,-447),(center+6,-447),(center+8,-424),(center-8,-424))
+        pieces.append(prism(clasp,lo_b,hi_b,axis,bronze))
+        # Stepped base plinth shoes outside the clear 128u doorway opening.
+        lo_s,hi_s=sorted((wall-sign,wall+12.5*sign))
+        for side_sign in (-1,1):
+            u0,u1=sorted((center+side_sign*68,center+side_sign*93))
+            bounds=(lo_s,u0,-608,hi_s,u1,-584) if axis==0 else (u0,lo_s,-608,u1,hi_s,-584)
+            pieces.append(box(*bounds,texture=trim))
+            bounds_b=(lo_s,u0,-584,hi_s,u1,-580) if axis==0 else (u0,lo_s,-584,u1,hi_s,-580)
+            pieces.append(box(*bounds_b,texture=bronze))
+        # Flush stone threshold slab + dark bronze centerline strip.
+        lo_t,hi_t=sorted((wall-2*sign,wall+10*sign))
+        t_bounds=(lo_t,center-64,-608.5,hi_t,center+64,-606.8) if axis==0 else (center-64,lo_t,-608.5,center+64,hi_t,-606.8)
+        pieces.append(box(*t_bounds,texture=trim))
+        lo_c,hi_c=sorted((wall+3*sign,wall+5*sign))
+        c_bounds=(lo_c,center-64,-608.5,hi_c,center+64,-606.4) if axis==0 else (center-64,lo_c,-608.5,center+64,hi_c,-606.4)
+        pieces.append(box(*c_bounds,texture=bronze))
+    for wall,sign in ((1056,1),(928,-1)):
+        for inner,outer,depth,finish in ((0,5,4,bronze),(5,22,10,trim),(22,26,5,bronze)):
+            a,b=outline(inner),outline(outer)
+            lo,hi=sorted((wall-sign,wall+depth*sign))
+            for i in range(5):
+                pieces.append(prism((a[i],a[i+1],b[i+1],b[i]),lo,hi,0,finish))
+        arch_craft(0,wall,sign,768)
+        panel(0,wall,sign,768,-409,-361,48,"aw_plaque")
+        side="east" if sign>0 else "west"
+        lo,hi=sorted((wall,wall+13*sign))
+        for y in (688,848):
+            pieces.append(box(lo,y-12,-537,hi,y+12,-513,texture=trim,
+                              **{side:Material("aw_plaque",repeat=(24,24),anchor=(wall,y-12,-513))}))
     # Match the two faces of the eastern gateway. Its spring line and
     # shoulders are the same as the rocket entrance, rotated a quarter turn.
     for wall,sign in ((1344,-1),(1504,1)):
@@ -337,6 +372,7 @@ def temple_details(arena):
             for i in range(5):
                 section=tuple((u+1728,z) for u,z in (a[i],a[i+1],b[i+1],b[i]))
                 pieces.append(prism(section,lo,hi,1,finish))
+        arch_craft(1,wall,sign,2496)
         panel(1,wall,sign,2496,-405,-357,48,"aw_coil")
 
     # Both ranks of the power-up colonnade. The stepped feet project six
@@ -409,8 +445,45 @@ def temple_details(arena):
     band((1536,1408),(1376,1408),-316,-292,3)
     for z,top in ((-576,-540),(-352,-320)):
         pieces.append(box(1403,859,z,1445,901,top,texture=trim))
+    for z,top in ((-540,-535),(-357,-352)):
+        pieces.append(box(1406,862,z,1442,898,top,texture=bronze))
     pieces.append(box(1412,859,-534,1436,865,-358,texture=bronze,
                       south=Material("aw_coil",repeat=(24,44),anchor=(1412,0,-358))))
+    # Milled plinths, bronze reveal collars and capitals on the bare rotated
+    # exterior colonnade shafts in lightning and banana, matching quad's rhythm.
+    def rot_ring(cx,cy,half,deg,lo,hi,finish):
+        rad=deg*pi/180; c,s=cos(rad),sin(rad)
+        pts=[(cx+u*c-v*s,cy+u*s+v*c) for u,v in ((-half,-half),(half,-half),(half,half),(-half,half))]
+        return prism(pts,lo,hi,2,finish)
+    for cx,cy,deg,foot,head in ((2448,1904,45,-608,-384),(2576,1712,30,-512,-384),
+                                (2352,880,30,-576,-320),(2544,1072,-30,-576,-320),
+                                (2704,992,-30,-576,-320)):
+        plinth=22 if head-foot>=200 else 16
+        for r,lo,hi,finish in ((21,foot,foot+plinth,trim),(19.2,foot+plinth,foot+plinth+4.5,bronze),
+                               (19.2,head-18.5,head-14,bronze),(21,head-14,head-6,trim),(22.5,head-6,head,trim)):
+            pieces.append(rot_ring(cx,cy,r,deg,lo,hi,finish))
+    # Stepped stone sill and crown moldings framing the exterior carved towers
+    # so their carved relief bands never terminate on raw box edges.
+    def offset_poly(pts, d):
+        out=[]
+        n=len(pts)
+        for i in range(n):
+            a,b,c=pts[(i-1)%n],pts[i],pts[(i+1)%n]
+            e1=(b[0]-a[0],b[1]-a[1]); l1=sqrt(e1[0]**2+e1[1]**2)
+            e2=(c[0]-b[0],c[1]-b[1]); l2=sqrt(e2[0]**2+e2[1]**2)
+            n1=(e1[1]/l1,-e1[0]/l1); n2=(e2[1]/l2,-e2[0]/l2)
+            bx,by=n1[0]+n2[0],n1[1]+n2[1]
+            scale=d/(bx*n1[0]+by*n1[1])
+            out.append((b[0]+bx*scale,b[1]+by*scale))
+        return out
+    ne_tower=[(2560,2272),(2752,2080),(2880,2208),(2688,2400)]
+    for d,lo,hi,finish in ((7,-508,-500,trim),(4,-500,-497,bronze),
+                           (4,-372,-368,bronze),(8,-368,-358,trim),(3,-358,-352,trim)):
+        pieces.append(prism(offset_poly(ne_tower,d),lo,hi,2,finish))
+    nw_tower=[(240,2288),(336,2288),(368,2320),(368,2416),(336,2448),(240,2448),(208,2416),(208,2320)]
+    for d,lo,hi,finish in ((7,-584,-576,trim),(4,-576,-572,bronze),
+                           (4,-452,-448,bronze),(8,-448,-439,trim)):
+        pieces.append(prism(offset_poly(nw_tower,d),lo,hi,2,finish))
     # Flooded passage. The southern span is open beneath the bridge.
     for y,finish in ((1508,"aw_screen"),(1632,"aw_lantern"),(1772,"aw_lantern")):
         panel(0,2016,-1,y,-708,-622,34,finish)
