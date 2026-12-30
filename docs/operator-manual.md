@@ -58,7 +58,9 @@ $Q/dmjam/          engine test gamedir: maps/, gfx/env/, configs/, shots.cfg
 mkdir -p $DM/tools && cd $DM/tools
 curl -sL -o ericw.zip https://github.com/ericwa/ericw-tools/releases/download/2.0.0-alpha11/ericw-tools-2.0.0-alpha11-Darwin.zip
 unzip -q ericw.zip && chmod +x qbsp light vis bsputil bspinfo
-# x86_64 binaries; run fine on Apple Silicon via Rosetta.
+# x86_64 binaries. On Apple Silicon they need Rosetta, which may not be installed:
+# "Bad CPU type in executable" (errno 86) means it is missing. Use the native
+# arm64 qbsp, vis and light that tools/bootstrap.py builds in tools/ericw/plus.
 
 # fallback qbsp (mandatory for detail-heavy TB maps — see Part V)
 mkdir -p v018 && cd v018

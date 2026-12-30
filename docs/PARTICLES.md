@@ -191,6 +191,52 @@ the scheduler chain and the `.ent` anchors in sync.
   composition to fit. When a site is taken from a player's `viewpos`, confirm
   whether it marks where the effect goes or where it is viewed from.
 
+## Effects started from QuakeC
+
+A mod can start effects at run time instead of placing emitters in the map.
+[Quake Beach Volleyball](https://github.com/timbergeron/quake-beach-volleyball)
+does this for sand kicked up by feet; its `effects.py`, `src/effects.qc` and
+`test_effects.py` are a small complete example. Checked against QSS-M source:
+
+- Test `checkextension("FTE_SV_POINTPARTICLES")` and keep a plain `particle()`
+  fallback. `particleeffectnum` is builtin 335 and `pointparticles` is 337.
+- The first part of a name picks the script: `particleeffectnum("bv.sand")`
+  makes the client load `particles/bv.cfg` on demand, with no
+  `r_particledesc` or map-named config. Call it only in spawn functions.
+- `pointparticles(effect, origin, direction, count)` truncates `count` to an
+  integer and sends nothing below 1. Passing a strength from 1 to 100 and
+  writing the script's `count` as particles per percent leaves room to scale.
+- The direction's length is discarded: the client normalises it, then
+  `veladd` sets the speed along it. Send strength through `count`. With a zero
+  direction, `veladd` pushes down, so pass at least `'0 0 1'`.
+- Particles spawned are `extra + r_part_density * count * (n + random * r)`.
+  Any result above zero spawns at least one, so a weak call cannot fade to
+  nothing. Skip the call in QuakeC below a threshold instead.
+- A plain textured particle is drawn about half as wide as its `scale`.
+- Ground effects need no collision. Grains that fall through the floor are
+  hidden by depth.
+- An effect name that is missing from the script draws nothing and fails no
+  build. Test that every name in QuakeC exists in the script, and that each
+  `atlas` range points at painted cells with clear rims.
+
+## Dust and debris over bright ground
+
+Particles are unlit, so a sprite in the ground's own colour disappears on
+sunlit sand, and a much darker one looks like pepper or insects.
+
+- Choose a tone roughly 15–20% darker than the lit ground *as it appears on
+  screen*, sampled from a screenshot rather than the source texture.
+- Loose material moves as a sheet. Use a few large, faint, overlapping sprites
+  with fine grain inside them, then a few small solid clods. Many separate
+  specks never join up, whatever their count.
+- Give it the map's real gravity and a life of 0.2 to 0.4 seconds. Slow haze
+  that hangs in the air reads as smoke.
+- Judge it beside a moving model at play height, not alone in a studio view.
+  To film real events, a throwaway build can spawn a camera entity where the
+  effect starts, send the player `svc_setview` (5) and `svc_setangle` (10), and
+  take screenshots about 0.06 seconds apart. Log every call as well. That shows
+  how often an effect fires, and which strengths never occur in play.
+
 Read the [FTE specification](https://github.com/fte-team/fteqw/blob/master/specs/particles.txt)
 and the target engine's parser/render code when behavior is uncertain. Log
 diagnostics catch some rejected commands and chain problems, but unsupported

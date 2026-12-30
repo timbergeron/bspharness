@@ -91,6 +91,24 @@ framerate and compile times stay fast.
   is present. Intermission draws with `view_ofs = 0`, so add `+22` to Z when
   reusing a `setpos` camera origin.
 
+## Give prop models a hull and a shadow
+
+An alias or IQM prop neither blocks players nor casts a baked shadow. In
+[Beach Volleyball](https://github.com/timbergeron/quake-beach-volleyball) the
+net's posts needed both from the map.
+
+- Block players with a `clip` brush at the prop's widest outline and with
+  upright sides. Sloped clip brushes make ledges once expanded by the player
+  box. Leave finer shapes for projectiles to game code.
+- Cast the shadow from a brush entity with `_shadow "1"` that game code removes
+  as the map loads. Check that it is gone in the engine.
+- Shape the stand-in like the prop. A 6-unit box under a pad about 15 units wide
+  left almost no shadow.
+- Keep it coarse, because light samples are far apart. Three stacked eight-sided
+  slices looked right for 32 KB. Six slices with 24 sides cost 127 KB.
+- Keep the shape's numbers in one place and test the brush, the game code and
+  the model against each other. They drift as soon as one is restyled.
+
 ## Match a reference by measuring
 
 - Shoot the same named positions in both maps and list the gaps by size. Fix
@@ -106,6 +124,17 @@ framerate and compile times stay fast.
   some `_minlight`.
 - Many faint layers blend; a few strong ones show their edges. The mist needed
   72 sheets at under two percent each.
+
+- For motion, step through the reference at its own frame rate and crop to the
+  event. One frame per second is only good for finding it. The volleyball sand
+  went from thirteen planned effects to one this way: in the footage, balls,
+  knees and landings lifted nothing visible, and only driven feet moved sand.
+- List what the reference does *not* show. Cut those effects rather than
+  toning them down.
+
+- Measure sunlit and shaded faces apart. Beach volleyball's red pads averaged
+  close to the footage while the sunny side sat clipped at 255. Use the channel
+  that dominates the colour, since brightness hides a clipped red.
 
 ## Compare revisions from the same place
 
@@ -145,6 +174,20 @@ whether nearby pickups remain legible throughout the sequence.
   wall corners. Inspect the joins in the engine, especially wet stone against
   trim and the turns in the mineral band above the water.
 
+## Prove the toolchain before changing a map
+
+Rebuild the unchanged source first and compare it with the shipped BSP:
+
+```sh
+python3 -m bspharness compare-bsp shipped.bsp rebuilt.bsp --only
+```
+
+A pass means later differences come from your edit, not from a different
+compiler or stale source. Parallel light runs may store identical samples in a
+new order. The report calls that `reordered`, and a plain hash calls it a
+mismatch. After the edit, name the lumps you meant to touch, such as
+`--only entities`. It does not compare BSPX lumps or an external LIT file.
+
 ## Check what an effects pass changed
 
 For a script or sprite edit on an unchanged MAP, use `bind-assets` and
@@ -178,6 +221,9 @@ water frames, four new sprites and one script.
 - Install by writing each file beside its target and renaming it. Replace only
   files that match a known release, and compare installed hashes with the
   archive afterward. Restart a game that was open during the install.
+- Check hard links before overwriting a build product. Test runs may link their
+  files to it, and writing in place changes those copies too. Renaming a new
+  file over the old name leaves them alone.
 - Keep the previous archive as a way back. Before clearing a build cache,
   read every ZIP entry to check its CRC and match each loose file to an
   archived copy by SHA-256. Reused beta names can refer to different maps.
