@@ -37,10 +37,18 @@ root.
 
 ```sh
 python3 tools/bootstrap.py
+python3 -m bspharness doctor
 python3 examples/atrium.py
 python3 -m bspharness build src/atrium.map --profile draft
 python3 -m bspharness inspect out/atrium/draft/atrium.bsp
 ```
+
+If you already have compilers, start with `doctor`. It checks all three
+executable paths, then builds and validates a small room with generated
+textures. It needs no Quake assets or engine. A successful check removes
+the temporary room. A failed compile keeps the inputs and logs under
+`out/doctor-*/` and exits with a nonzero status. Use the same `--qbsp-dir`
+and `--lighting-dir` overrides for both `doctor` and `build`.
 
 Bootstrap builds native Release binaries from the commit in
 [`configs/tools-lock.json`](configs/tools-lock.json). Normal builds use

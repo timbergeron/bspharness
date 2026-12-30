@@ -3,13 +3,16 @@ import json
 from pathlib import Path
 import sys
 
-from . import assets, bsp, pak, pipeline, qa, review, seams, wad
+from . import assets, bsp, doctor, pak, pipeline, qa, review, seams, wad
 from .routes import routes_from_json
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="bspharness",description="Generate, compile, and verify Quake 1 BSP maps")
     commands = parser.add_subparsers(dest="command",required=True)
+    diagnostic = commands.add_parser("doctor",help="Check compiler paths and build a temporary draft room")
+    diagnostic.add_argument("--qbsp-dir",type=Path,help="Directory containing qbsp")
+    diagnostic.add_argument("--lighting-dir",type=Path,help="Directory containing vis and light")
     utility = commands.add_parser("blockout-wad",help="Generate original development/tool textures")
     utility.add_argument("output",type=Path)
     stock = commands.add_parser("id-wad",help="Extract textures from locally owned pak0/pak1 BSPs")
@@ -70,6 +73,8 @@ def main(argv=None):
     variant.add_argument("--out",type=Path,required=True)
     args = parser.parse_args(argv)
     try:
+        if args.command=="doctor":
+            return doctor.run(args.qbsp_dir,args.lighting_dir)
         if args.command=="blockout-wad":
             print(wad.make_blockout(args.output))
         elif args.command=="id-wad":
