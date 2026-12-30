@@ -87,6 +87,27 @@ from bspharness.coverage import check
 check("out/my_map/final/my_map.bsp", ground, lambda face: face.normal[2] > 0)
 ```
 
+### Check painted lines
+
+When a floor marking has a required width or position, list the only rectangles
+its texture may cover. `scale` lets you write them in metres:
+
+```json
+{"scale": 32, "markings": [
+  {"name": "court lines", "texture": "bv_line", "boxes": [
+    [[-8, -4], [-7.95, 4]], [[7.95, -4], [8, 4]],
+    [[-7.95, -4], [7.95, -3.95]], [[-7.95, 3.95], [7.95, 4]]]}]}
+```
+
+```sh
+python3 -m bspharness.markings out/my_map/final/my_map.bsp src/my_map.markings.json
+```
+
+It exits nonzero if a line is missing, too narrow, too wide or somewhere it
+should not be. Boxes must meet without overlapping. Edges may be off by 0.05
+units, or by the marking's own `tolerance`. It looks straight down, so lines
+may follow uneven ground, but it does not check their height or cover walls.
+
 ## Run engine QA
 
 The [Eclipse case study](ECLIPSE.md) shows how to check camera positions,

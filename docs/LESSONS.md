@@ -170,6 +170,38 @@ net's posts needed both from the map.
   close to the footage while the sunny side sat clipped at 255. Use the channel
   that dominates the colour, since brightness hides a clipped red.
 
+## Build to real dimensions
+
+These come from checking a beach volleyball court against the official rules.
+The court, net and posts were right. The lines were 6.25 cm wide instead of
+5 cm, and a center line crossed a court that should have none.
+
+- Use one scale everywhere and write it down. That mod uses 32 units per metre.
+- Work from the published rules, and note the edition and rule number. Footage
+  shows how a thing looks, but rarely its exact size.
+- Look for what the rules leave out. The center line had been built on purpose
+  and described in the docs, so nobody questioned it.
+- Settle which side of a boundary a line is on. Court lines count as part of
+  the court, so they lie inside its 16 x 8 m.
+- Compare the map with game code too. The drawn line and the code that calls a
+  ball in or out each hold their own copy of the boundary.
+- Measure the compiled BSP. `bspharness.markings` checks that a texture fills
+  its listed rectangles and appears nowhere else. See
+  [WORKFLOW.md](WORKFLOW.md#check-painted-lines).
+- After fixing a size, search for old screenshots and docs that still show it.
+
+To measure something in broadcast footage, use the court as the ruler. Its four
+corners give the camera's position, and a point on the ground plus the pixel
+above it gives a height.
+
+- Check the solved camera on an object of known height first. The posts should
+  come out at 2.55 m.
+- Move each corner by a few pixels and solve again. If the answer jumps, do not
+  use it. With the camera nearly square to the court, finding the focal length
+  from the right angle between the court's sides swung between 883 and 1,314
+  pixels, or had no solution, and made players 2.6 to 4.4 m tall. Using the
+  court's known length and width instead stayed near 2,200.
+
 ## Compare revisions from the same place
 
 Keep two comparisons separate. The gameplay recording tells you which
