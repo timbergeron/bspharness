@@ -20,6 +20,7 @@ version-specific observations are historical, not portable configuration.
   does not prove items spawn, floors collide, lighting reads well, or routes
   play well. Review screenshots and play the map before calling it finished.
 - Run `python3 -m bspharness.overlaps MAP.bsp` on maps with many brush models.
+  Run `bspharness.coverage.check` on terrain or cladding made of touching brushes.
   Review new detail edge-on, from above and up close.
 - Run `python3 -m unittest discover -s tests -v`. After pipeline or geometry
   changes, also run `python3 tools/bootstrap.py` and

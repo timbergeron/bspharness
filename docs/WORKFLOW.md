@@ -77,6 +77,16 @@ when surfaces of two models would flicker through each other:
 python3 -m bspharness.overlaps out/my_map/final/my_map.bsp
 ```
 
+Ground or cladding built from many touching brushes needs the opposite check.
+`bspharness.coverage` takes the brushes you generated and reports faces the
+compiler dropped or drew twice; [LESSONS.md](LESSONS.md#uneven-ground) shows
+where that happens:
+
+```python
+from bspharness.coverage import check
+check("out/my_map/final/my_map.bsp", ground, lambda face: face.normal[2] > 0)
+```
+
 ## Run engine QA
 
 The [Eclipse case study](ECLIPSE.md) shows how to check camera positions,

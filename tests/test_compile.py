@@ -7,8 +7,9 @@ import tempfile
 import unittest
 import zipfile
 
-from bspharness import Map, Material, Palette, arch, box, fixture, stairs
+from bspharness import Brush, Face, Map, Material, Palette, arch, box, fixture, stairs
 from bspharness.bsp import BSP
+from bspharness.coverage import check
 from bspharness.pipeline import ROOT, build, digest, package, verified_build
 from bspharness.seams import bsp_surfaces
 from bspharness.collision import EMPTY, SOLID, Hull
@@ -357,6 +358,33 @@ class CompileTests(unittest.TestCase):
         self.assertLess(len(arena.details),before)
         source=arena.write(source,[self.wad])
         with self.assertRaises(ValueError):build(source,self.root/"import-leaked","draft")
+
+    def test_coverage_finds_ground_swallowed_by_a_slab_in_the_same_model(self):
+        """Uneven triangles draw whole until world detail passes through them."""
+        def point(i, j):
+            return (i*24-96,j*24-96,20+(i*7+j*5+i*j*3)%8/4)
+        ground = []
+        for i in range(8):
+            for j in range(8):
+                a,b,c,d = point(i,j),point(i+1,j),point(i+1,j+1),point(i,j+1)
+                for tri in ((a,b,c),(a,c,d)):
+                    low = tuple((x,y,2) for x,y,_ in tri)
+                    faces = [Face(tri,"bh_floor"),Face(low,"bh_floor")]
+                    faces += [Face((low[k],low[(k+1)%3],tri[(k+1)%3]),"bh_floor") for k in range(3)]
+                    ground.append(Brush(faces,tuple(sum(p[k] for p in tri+low)/6 for k in range(3))))
+        self.map.detail(*ground,mode="illusionary",_phong="1")
+        up = lambda face: face.normal[2]>0
+        result = build(self.map.write(self.root/"ground.map",[self.wad]),self.root/"ground","draft")
+        check(result,ground,up)
+        slab = box(-100,-100,20.5,100,100,21,"bh_trim")
+        self.map.entity("func_illusionary",brushes=(slab,))
+        result = build(self.map.write(self.root/"apart.map",[self.wad]),self.root/"apart","draft")
+        check(result,ground,up)
+        self.map.entities.pop()
+        self.map.detail(slab,mode="illusionary")
+        result = build(self.map.write(self.root/"sunk.map",[self.wad]),self.root/"sunk","draft")
+        with self.assertRaisesRegex(ValueError,"not drawn exactly once"):
+            check(result,ground,up)
 
 
 if __name__=="__main__":

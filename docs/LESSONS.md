@@ -72,6 +72,40 @@ strictly to catch accidental cross-cutting splits inside a model. Keep
 non-touching layers in separate `_hulls "1"` `func_illusionary` models so
 framerate and compile times stay fast.
 
+## Uneven ground
+
+These come from the sand court in
+[Quake Beach Volleyball](https://github.com/timbergeron/quake-beach-volleyball),
+which looks lumpy but must play dead flat. The compiler results were repeated
+on small maps built with this repository's tools.
+
+- **Separate the look from the footing.** Lower the solid floor, fill up to the
+  walking plane with `clip`, and draw the relief as triangular prisms in
+  `func_detail_illusionary` with `_phong`. Keep the relief shallow, since feet
+  and items still rest on the flat plane.
+- **Put the ground texture on every side of the prisms.** With `skip` on the
+  hidden sides, the ericw-tools-plus qbsp dropped visible tops: 33 to 47 of
+  800 in five gently uneven test patches, with no warning. Textured sides lost
+  none. The pinned stable qbsp lost none either way in three of those patches.
+- **Keep other world detail clear of the relief.** A `func_detail` or
+  `func_detail_illusionary` slab passing through it removes the ground inside
+  the slab. Lift it wholly above the surface or make it a `func_illusionary`.
+- **Check the result by brush.** `bspharness.coverage` compares the brushes you
+  generated with the drawn faces and lists losses the compile log does not
+  mention.
+- **Set shadow sharpness with texture scale.** Plain BSP light has one sample
+  every 16 texels, so a texture scaled up five times gets a sample every 80
+  units. Ship a larger fallback miptex at a smaller scale to tighten it, and
+  expect more lightmap data. `_lmscale` changed nothing here; the ericw
+  documentation marks it broken since 2.0.0-alpha1.
+- **Give model shadows a level surface.** QSS-M flattens each model's shadow
+  onto one plane, at the height of the world surface under its origin. Bumps
+  then hide parts of it. A clear `{` texture sheet just above the relief gives
+  every shadow the same height to land on.
+- **Break up the repeat.** One tile reads as a grid from above. Paint several
+  with identical rims, shuffle them, and shade them with the map's own sun
+  direction so painted ripples agree with the baked light.
+
 ## Keep play intact under the decoration
 
 - Hold wall trim within 12.5 units of the wall, inside the 16-unit player
