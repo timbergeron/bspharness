@@ -219,7 +219,9 @@ python3 -m bspharness compare-bsp shipped.bsp rebuilt.bsp --only
 A pass means later differences come from your edit, not from a different
 compiler or stale source. Parallel light runs may store identical samples in a
 new order. The report calls that `reordered`, and a plain hash calls it a
-mismatch. After the edit, name the lumps you meant to touch, such as
+mismatch. When you need matching hashes, compile with `--threads 1`: repeated
+runs of ericw-tools-plus then gave identical BSP and LIT files, while runs with
+two or four threads all differed. After the edit, name the lumps you meant to touch, such as
 `--only entities`. It does not compare BSPX lumps or an external LIT file.
 
 ## Check what an effects pass changed
@@ -239,6 +241,15 @@ water frames, four new sprites and one script.
 
 ## Run releases safely
 
+- Build the release from a fresh clone. Repackaging a working folder can ship a
+  map older than its source. Beach Volleyball's working BSP still held old
+  versions of six textures. Nobody saw it, because the external replacement
+  images were current. `compare-bsp` shows this as a changed `textures` lump.
+  Players whose engine skips replacements would have seen the old art.
+- Test the archive, not the folder it came from. Unpack it into an empty game
+  directory and run the full suite there, with the released engine players will
+  use as well as your development build. After publishing, download the files
+  and check them against the published checksums.
 - Never edit a generator between the final bake and packaging. The packager
   compares its hash with the build. Register each new module in both places.
 - Photograph a draft bake while iterating. Rerun movement, deathmatch and
