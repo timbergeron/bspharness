@@ -1,3 +1,5 @@
+import contextlib
+import io
 from pathlib import Path
 import random
 import struct
@@ -5,7 +7,8 @@ import tempfile
 import unittest
 
 from bspharness import Bounds, Map, Palette, box, ramp
-from bspharness.bsp import BSP
+from bspharness.bsp import BSP, NAMES, compare
+from bspharness.cli import main
 from bspharness.geometry import dot, vector
 from bspharness.pak import entries
 from bspharness.qa import audit_log, camera_config
@@ -84,6 +87,35 @@ class BinaryTests(unittest.TestCase):
             path.write_bytes(data)
             with self.assertRaisesRegex(ValueError,"range"):
                 BSP(path)
+
+    def test_compare_tells_reordered_light_from_real_changes(self):
+        def compile_product(directory,name,offsets,light,entities=b"{}\0"):
+            faces = b"".join(struct.pack("<HHiHH4Bi",i,0,0,4,0,0,255,255,255,o) for i,o in enumerate(offsets))
+            lumps = {"entities":entities,"faces":faces,"lighting":light}
+            header,body = struct.pack("<i",29),b""
+            for lump in NAMES:
+                data = lumps.get(lump,b"")
+                header += struct.pack("<ii",124+len(body),len(data))
+                body += data
+            path = Path(directory)/name
+            path.write_bytes(header+body)
+            return BSP(path)
+        with tempfile.TemporaryDirectory() as directory:
+            before = compile_product(directory,"a.bsp",(0,4,-1),b"AAAABBBB")
+            reordered = compile_product(directory,"b.bsp",(4,0,-1),b"BBBBAAAA")
+            relit = compile_product(directory,"c.bsp",(0,4,-1),b"AAAABBBC",b'{"a" "b"}\0')
+            self.assertEqual(compare(before,before)["changed"],[])
+            report = compare(before,reordered)
+            self.assertEqual(report["changed"],[])
+            self.assertEqual(report["lumps"]["lighting"]["status"],"reordered")
+            report = compare(before,relit)
+            self.assertEqual(report["changed"],["entities","lighting"])
+            self.assertEqual(report["lumps"]["lighting"]["faces_changed"],1)
+            paths = [str(before.path),str(relit.path)]
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main(["compare-bsp",*paths]),0)
+                self.assertEqual(main(["compare-bsp",*paths,"--only"]),1)
+                self.assertEqual(main(["compare-bsp",*paths,"--only","entities","lighting"]),0)
 
     def test_reject_pak_directory_outside_file(self):
         with tempfile.TemporaryDirectory() as temp:

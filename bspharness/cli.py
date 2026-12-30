@@ -42,6 +42,11 @@ def main(argv=None):
     inspect.add_argument("path",type=Path)
     inspect.add_argument("--format",choices=("bsp29","bsp2","2psb"))
     inspect.add_argument("--reference",type=Path)
+    difference = commands.add_parser("compare-bsp",help="List the lumps that differ between two compiles")
+    difference.add_argument("before",type=Path)
+    difference.add_argument("after",type=Path)
+    difference.add_argument("--only",nargs="*",choices=bsp.NAMES,metavar="LUMP",
+                            help="Fail if any lump outside this list changed; give no names to allow none")
     seam_check = commands.add_parser("seams",help="Check compiled shared-edge UV continuity and material boundaries")
     seam_check.add_argument("path",type=Path)
     seam_check.add_argument("--materials",type=Path,help="Alignment families, wall runs, and transition rules")
@@ -91,6 +96,11 @@ def main(argv=None):
             report = bsp.BSP(args.path).validate(args.format,bsp.BSP(args.reference) if args.reference else None)
             print(json.dumps(report,indent=2))
             return 0 if report["passed"] else 1
+        elif args.command=="compare-bsp":
+            report = bsp.compare(bsp.BSP(args.before),bsp.BSP(args.after))
+            print(json.dumps(report,indent=2))
+            if args.only is not None and set(report["changed"])-set(args.only):
+                return 1
         elif args.command=="seams":
             contract_path = args.materials or args.path.with_suffix(".materials.json")
             if args.materials and not contract_path.is_file():

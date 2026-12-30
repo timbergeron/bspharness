@@ -171,3 +171,38 @@ class BSP:
 
     def extract_wad(self, path):
         return write_wad(path,{t["name"]:t["data"] for t in self.textures().values()})
+
+
+def _faces(bsp):
+    """Face records without their light offsets, and each face's own samples."""
+    size,data,light = bsp.sizes["faces"],bsp.lump("faces"),bsp.lump("lighting")
+    records = [data[i:i+size] for i in range(0,len(data),size)]
+    offsets = [struct.unpack_from("<i",r,size-4)[0] for r in records]
+    starts = sorted({o for o in offsets if 0<=o<len(light)})
+    ends = dict(zip(starts,starts[1:]+[len(light)]))
+    return [r[:-4] for r in records],[light[o:ends[o]] if o in ends else b"" for o in offsets]
+
+
+def compare(before, after):
+    """Name what differs between two compiles.
+
+    A parallel light run stores the same samples in another order, which changes
+    the face and lighting lumps. That is "reordered" rather than "changed".
+    """
+    if before.format!=after.format:
+        raise ValueError(f"Cannot compare {before.format} with {after.format}")
+    report = {}
+    for name in NAMES:
+        a,b = before.lump(name),after.lump(name)
+        report[name] = {"status":"same" if a==b else "changed","before":len(a),"after":len(b)}
+    if "changed" in (report["faces"]["status"],report["lighting"]["status"]):
+        (faces_a,light_a),(faces_b,light_b) = _faces(before),_faces(after)
+        same = faces_a==faces_b
+        if same and report["faces"]["status"]=="changed":
+            report["faces"]["status"] = "reordered"
+        if same and report["lighting"]["status"]=="changed":
+            relit = sum(a!=b for a,b in zip(light_a,light_b))
+            report["lighting"]["faces_changed"] = relit
+            if not relit:
+                report["lighting"]["status"] = "reordered"
+    return {"lumps":report,"changed":[n for n in NAMES if report[n]["status"]=="changed"]}
