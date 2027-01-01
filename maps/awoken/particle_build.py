@@ -100,7 +100,7 @@ def build(reference, source, destination):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--reference',type=Path,default=ROOT/'out/awoken-bake/awoken/showcase/awoken.bsp')
-    parser.add_argument('--source',type=Path,default=ROOT/'src/awoken/awoken_b3.map')
-    parser.add_argument('--output',type=Path,default=ROOT/'out/awoken-b3')
+    parser.add_argument('--source',type=Path,default=ROOT/'src/awoken/awoken_b1.map')
+    parser.add_argument('--output',type=Path,default=ROOT/'out/awoken-b1')
     args=parser.parse_args()
     build(args.reference,args.source,args.output)

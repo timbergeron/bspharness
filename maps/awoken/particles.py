@@ -674,7 +674,7 @@ def generate(source, output, runtime):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source",type=Path,default=ROOT/"src/awoken/awoken.map")
-    parser.add_argument("--output",type=Path,default=ROOT/"src/awoken/awoken_b3.map")
-    parser.add_argument("--runtime",type=Path,default=ROOT/"out/awoken-b3-assets")
+    parser.add_argument("--output",type=Path,default=ROOT/"src/awoken/awoken_b1.map")
+    parser.add_argument("--runtime",type=Path,default=ROOT/"out/awoken-b1-assets")
     args = parser.parse_args()
     generate(args.source,args.output,args.runtime)

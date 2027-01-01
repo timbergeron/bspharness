@@ -23,7 +23,7 @@ Extract the maps, textures, gfx and particles directories from
 `dist/awoken_b1.zip` together. In QSS-M set `r_part_mapemitters 1` and run
 `map awoken_b1`. Use a fresh game directory to avoid collisions with earlier
 experiments that used the same name. See [the temple build](TEMPLE.md#building-awoken_b1)
-and [engine checks](PARTICLES.md#checking-awoken_b3) for the release procedure.
+and [engine checks](PARTICLES.md#checking-awoken_b1) for the release procedure.
 
 The [verified baseline](baseline.json) records the previous video pass's BSP/LIT hashes,
 compiler and engine hashes, 26 passing movement probes, the actual DM
@@ -170,10 +170,10 @@ image. The HTML opens offline and needs no adjacent image files.
 Record a visual review JSON with `artifacts` and `runtime_assets` copied from the build manifest
 and a `cameras` object keyed by each camera name. Each entry needs
 `"accepted": true`, its screenshot `sha256`, and notes from opening its image.
-Follow the [release procedure](PARTICLES.md#checking-awoken_b3) for the
+Follow the [release procedure](PARTICLES.md#checking-awoken_b1) for the
 single FTE build. The packager checks the particle descriptor, the parent
 bake, all route and camera reports, and the reviewed images. It writes
-`dist/awoken_b3.zip` and a playable `dist/awoken_b3/` directory.
+`dist/awoken_b1.zip` and a playable `dist/awoken_b1/` directory.
 The archive contains one editable MAP with its effect anchors, one BSP/LIT
 pair, the runtime assets, recipe and review evidence. See the
 [harness particle guide](../../docs/PARTICLES.md) for implementation notes.

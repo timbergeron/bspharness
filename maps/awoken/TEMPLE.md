@@ -124,7 +124,7 @@ directory into the same game folder. Reload the map with `gl_load24bit 1`,
 `imagelist` for six 4096 × 4096 uploads. The sky alone requires 384 MiB
 of uncompressed RGBA storage at the base mip level.
 
-The full arena ships as `awoken_b3` with FTE particles included.
+The full arena ships as `awoken_b1` with FTE particles included.
 See [particle setup](PARTICLES.md) for the QSS-M emitter settings. The final
 MAP uses the absolute path of the local WAD. When moving the source, relink
 the editor to `source/wads/awoken-temple.wad` from the same archive.
@@ -372,7 +372,7 @@ python3 maps/awoken/particle_build.py \
 ```
 
 Only package the last build. The particle generator binds the texture paths,
-emitter names and script to the public basename. Run [the engine checks](PARTICLES.md#checking-awoken_b3)
+emitter names and script to the public basename. Run [the engine checks](PARTICLES.md#checking-awoken_b1)
 against that exact build before packaging.
 
 The showcase profile keeps full VIS, 4×4 supersampling and the classic LIT.

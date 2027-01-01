@@ -12,19 +12,31 @@ Polished gameplay maps still need art direction and playtesting.
 
 ## Screenshots
 
-Awoken in QSS-M: the latest native FTE jump-pad vortex, followed by views
-of the map's stonework, moss, hanging vines, and water. These are unmodified
-engine captures; click an image to see its original resolution.
+[Awoken](maps/awoken/README.md) `awoken_b1` in QSS-M. The idol, courtyard and
+colonnade are frames from the map's 60 fps flythrough preview. The jump pad is
+an engine screenshot. Click an image for its full size.
 
-[![Awoken jump pad surrounded by electric-blue FTE particle filaments and bright cyan-white sparks](docs/screenshots/awoken-fte-vortex.png)](docs/screenshots/awoken-fte-vortex.png)
+[![Carved idol above a waterfall, framed by ivy, roots and misty jungle](docs/screenshots/awoken-idol.png)](docs/screenshots/awoken-idol.png)
 
-| Central courtyard | Mega balcony | Carved stone detail |
+| Central courtyard | Carved colonnade | Jump-pad vortex |
 | --- | --- | --- |
-| [![Awoken central courtyard with hanging vines and water below](docs/screenshots/awoken-courtyard.png)](docs/screenshots/awoken-courtyard.png) | [![Awoken balcony overlooking mossy stone walls and water](docs/screenshots/awoken-balcony.png)](docs/screenshots/awoken-balcony.png) | [![Close view of Awoken's carved stone relief and weathered masonry](docs/screenshots/awoken-relief.png)](docs/screenshots/awoken-relief.png) |
+| [![Courtyard with a carved owl panel and a stone walkway over green water](docs/screenshots/awoken-courtyard.png)](docs/screenshots/awoken-courtyard.png) | [![Colonnade of carved stone columns with jungle behind](docs/screenshots/awoken-colonnade.png)](docs/screenshots/awoken-colonnade.png) | [![Jump pad ringed by electric-blue particle filaments in a mossy alcove](docs/screenshots/awoken-fte-vortex.png)](docs/screenshots/awoken-fte-vortex.png) |
 
-See the [Awoken particle recipe](maps/awoken/PARTICLES.md) for the effect
-and [capture provenance](docs/screenshots/provenance.json) for camera,
-render settings, and verified screenshot/build hashes.
+See the [Awoken particle recipe](maps/awoken/PARTICLES.md) for the effects
+and [capture provenance](docs/screenshots/provenance.json) for each image's
+source, frame or camera, and hashes.
+
+## What is in the harness
+
+| Stage | Tools |
+| --- | --- |
+| Build | Rooms, architectural kits and materials in Python, compiled by pinned, [optimized compilers](#optimized-compilers) with leak, texture, lighting and size checks |
+| Check the setup | `doctor` builds and validates a small room without any Quake files |
+| Check the BSP | `inspect`, `seams`, `compare-bsp`, and the [overlap, coverage and floor-line checks](#check-a-compiled-map) |
+| Check in the engine | `qa` runs movement probes, item and spawn audits, and fixed cameras in QSS-M; `compare-qa` pairs two camera passes |
+| Import | `extract-wad`, `bsputil` decompiling and `bspharness.source` recover [textures and brushes](docs/WORKFLOW.md#recover-brush-references) from existing maps |
+| Effects | [FTE particles](#author-particle-effects) and high-resolution textures, tied to the map by hash; `bind-assets` swaps them without a new bake |
+| Show and ship | `bspharness.flythrough` records a [60 fps preview](#record-a-flythrough); `package` builds the release ZIP |
 
 ## First build
 
@@ -50,19 +62,6 @@ the temporary room. A failed compile keeps the inputs and logs under
 `out/doctor-*/` and exits with a nonzero status. Use the same `--qbsp-dir`
 and `--lighting-dir` overrides for both `doctor` and `build`.
 
-Bootstrap builds native Release binaries from the commit in
-[`configs/tools-lock.json`](configs/tools-lock.json). Normal builds use
-Plus for qbsp, VIS and light. Awoken recovery also uses its bsputil.
-The default CPU backend works without Metal. The checkout, submodules
-and incremental CMake build stay under `tools/cache/`. After the first
-online build, `python3 tools/bootstrap.py --offline` reuses this cache.
-
-Bootstrap also installs stable qbsp for comparison builds. On Apple
-Silicon it compiles that target natively. Elsewhere the pinned stable
-bundles require x86_64. Use `--toolchain plus` for only the fork, or
-`--toolchain modern` to install the previous upstream alpha11 bundle
-separately. Select overrides with `--qbsp-dir` and `--lighting-dir`.
-
 For final lighting or the extended QSS-M lighting formats:
 
 ```sh
@@ -74,6 +73,42 @@ python3 -m bspharness build src/atrium.map --profile showcase
 plus embedded colored lighting. `showcase` also bakes 8-unit luxels, HDR, and
 a lightgrid. `mono` keeps standard grayscale BSP lighting and discards the
 colored sidecar. Large maps explicitly select `--format bsp2`.
+
+QuakeSpasm is the support base, so BSP2 and protocol 666 or 999 are fine for
+detailed maps. Use `--max-faces` and `--max-clipnodes` to catch runaway brush
+splitting, not to hold a map to BSP29 limits.
+
+## Optimized compilers
+
+Builds use [ericw-tools-plus](https://github.com/timbergeron/ericw-tools-plus)
+for qbsp, vis and light by default. It is a fork of
+[ericw-tools](https://github.com/ericwa/ericw-tools) tuned for compile speed.
+The fork's own benchmarks, run on an Apple M1 Pro with the CPU backend, show:
+
+| Tool | Speed against upstream |
+| --- | --- |
+| `light` | About 2.1 times faster on two large maps |
+| `vis` | About 1.4 times faster |
+| `qbsp` | 1.4 to 2.5 times faster, with the larger gains on bigger maps |
+
+Its `bsputil --decompile` also restores texture alignment and clip brushes
+more faithfully, which helps when recovering an existing map. The fork has an
+optional Metal GPU mode for macOS. The harness profiles do not turn it on.
+
+Bootstrap builds native Release binaries from the commit in
+[`configs/tools-lock.json`](configs/tools-lock.json). The checkout, submodules
+and incremental CMake build stay under `tools/cache/`. After the first
+online build, `python3 tools/bootstrap.py --offline` reuses this cache.
+
+Light runs with several threads can store the same samples in a different
+order. Add `--threads 1` when you need matching file hashes.
+
+Bootstrap also installs stable qbsp for comparison builds and for
+[ornate imported maps](docs/WORKFLOW.md#compile-an-imported-map). On Apple
+Silicon it compiles that target natively. Elsewhere the pinned stable
+bundles require x86_64. Use `--toolchain plus` for only the fork, or
+`--toolchain modern` to install the previous upstream alpha11 bundle
+separately. Select overrides with `--qbsp-dir` and `--lighting-dir`.
 
 ## Original Quake textures
 
@@ -152,6 +187,30 @@ The diagnostic uses original generated textures, including matching 64px
 and 128px tile images. See [the material guide](docs/MATERIALS.md) for API
 examples, wall wrapping, trim rules, and the checks' scope. Artwork
 compatibility and undeclared corners still require visual review.
+The `axial_wrap` projection keeps masonry continuous around square corners.
+
+## Check a compiled map
+
+A clean compile can still hide visible faults. These checks read the finished
+BSP and fail when they find one:
+
+```sh
+python3 -m bspharness.overlaps out/my_map/final/my_map.bsp
+python3 -m bspharness.markings out/my_map/final/my_map.bsp src/my_map.markings.json
+python3 -m bspharness compare-bsp shipped.bsp rebuilt.bsp --only entities
+```
+
+- `overlaps` finds surfaces of different models that share a plane and would
+  flicker. Run it on any map with many brush models.
+- `markings` confirms that painted floor lines have the right size and place
+  and appear nowhere else.
+- `compare-bsp` lists which parts of the BSP differ between two compiles.
+  With `--only`, it fails if anything outside the named parts changed.
+- `bspharness.coverage.check` is called from a generator. It finds ground or
+  cladding faces that the compiler dropped or drew twice.
+
+[The workflow guide](docs/WORKFLOW.md#inspect-materials-and-lighting) has
+examples and the limits of each check.
 
 ## Author particle effects
 
@@ -171,7 +230,20 @@ repeating the geometry or lighting bake.
 Review effects in motion as well as in stills. Camera `settle_frames` controls
 warmup; allow for complete paths and staggered emissions. Some unsupported
 particle fields are silently ignored, so successful loading alone does not
-establish that every layer or moving accent works.
+establish that every layer or moving accent works. The guide also covers map
+emitters, moving water, effects started from QuakeC, and dust over bright ground.
+
+## Record a flythrough
+
+```sh
+python3 -m bspharness.flythrough out/my_map/final/my_map.bsp \
+  --waypoints src/my_map.flythrough.json --engine /path/to/QSS-M \
+  --basedir /path/to/quake --output dist/my_map-preview.mp4
+```
+
+Give it a list of camera points. It smooths the path, checks that the camera
+stays clear of walls, captures every frame in QSS-M and encodes a 60 fps MP4.
+It needs FFmpeg. See [the waypoint format](docs/WORKFLOW.md#record-a-smooth-60-fps-flythrough-preview).
 
 ## Engine QA and packaging
 
@@ -212,13 +284,31 @@ For an actual stock deathmatch spawn/item audit, use `qa --mode dm` without
 routes or cameras. QSS-M disables positioning commands in deathmatch;
 run a separate SP pass to check collision and collect fixed views.
 
+## Lessons from finished maps
+
+[docs/LESSONS.md](docs/LESSONS.md) records what went wrong on real maps and how
+to avoid it. The ones that matter most often:
+
+- **Look where the fixed cameras do not.** Players found defects that had passed
+  nearly every automated check. View new detail edge-on, from above and up close.
+- **Build dense detail from separate models.** Crossing pieces in one model cut
+  each other into thousands of extra faces.
+- **Keep play intact.** Test every start against the finished map's collision, and
+  keep wall trim shallow and nonsolid.
+- **Measure the reference.** Compare named views, light levels and motion instead of
+  judging by eye. Use published dimensions where they exist.
+- **Prove the toolchain first.** Rebuild the unchanged map and compare it before
+  editing, so later differences come from your change.
+- **Release from a fresh clone.** Then test the unpacked archive, not the folder
+  it came from.
+
 ## Repository guide
 
 | Path | Purpose |
 | --- | --- |
 | `bspharness/` | Geometry, MAP/WAD/PAK/BSP readers, compilation, QA, packaging |
 | `examples/` | Tracked generators and map credits |
-| `maps/` | Imported arena conversion recipes and reference provenance |
+| `maps/` | [Awoken](maps/awoken/README.md) conversion recipe and the original [Sunwell](maps/sunwell/build.py) duel map |
 | `configs/` | Compile profiles and pinned tool downloads/hashes |
 | `assets/wads/` | Local, untracked texture libraries |
 | `src/`, `out/`, `dist/` | Generated sources, compile evidence, release archives |

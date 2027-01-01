@@ -2,8 +2,8 @@
 
 ## Current recipe
 
-The [courtyard capture](../../docs/screenshots/awoken-courtyard.png) shows
-two partially obscured carvings. The generator now checks the full panel
+An earlier courtyard capture showed two partially obscured carvings.
+The generator now checks the full panel
 and 32 units of space in front of the wall, including visible brush models.
 If the centered panel is obstructed, it tries offsets in 32-unit increments
 up to 64 units along each axis, then skips the panel if no position fits.

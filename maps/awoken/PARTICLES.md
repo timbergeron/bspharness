@@ -1,7 +1,7 @@
 # Awoken FTE effects
 
 `particles.py` adds FTE particles to the Awoken geometry bake. The complete
-arena ships under one name, `awoken_b3`. The original map's brushes, collision and push triggers
+arena ships under one name, `awoken_b1`. The original map's brushes, collision and push triggers
 are copied verbatim. Four silent, nonblocking stock `light_globe` entities
 provide static emitter origins; `r_effect ... replace` substitutes their
 sprites with particles. No custom `progs.dat` or CSQC is needed.
@@ -110,29 +110,29 @@ Those emitters use the ornaments' visible tops, four units above Z=-728;
 the grenade emitter uses its higher marking. Emitting from the buried
 markings would hide most of the haze inside the opaque pad geometry.
 
-## Checking awoken_b3
+## Checking awoken_b1
 
-After the [temple bake and emitter pass](TEMPLE.md#building-awoken_b3), set
+After the [temple bake and emitter pass](TEMPLE.md#building-awoken_b1), set
 `ENGINE` to the absolute QSS-M executable path and `QUAKE` to a test base
 containing id1. Each pass uses a fresh game directory.
 
 ```sh
-bsp=out/awoken-b3/awoken_b3.bsp
+bsp=out/awoken-b1/awoken_b1.bsp
 python3 -m bspharness qa "$bsp" --engine "$ENGINE" --basedir "$QUAKE" \
-  --routes src/awoken/awoken_b3.routes.json --gamedir aw3_m --timeout 1200
+  --routes src/awoken/awoken_b1.routes.json --gamedir aw1_m --timeout 1200
 python3 -m bspharness qa "$bsp" --engine "$ENGINE" --basedir "$QUAKE" \
-  --mode dm --gamedir aw3_d --timeout 180
+  --mode dm --gamedir aw1_d --timeout 180
 python3 -m bspharness qa "$bsp" --engine "$ENGINE" --basedir "$QUAKE" \
-  --cameras src/awoken/awoken_b3.cameras.json --gamedir aw3_c --timeout 1200
+  --cameras src/awoken/awoken_b1.cameras.json --gamedir aw1_c --timeout 1200
 ```
 
 After reviewing the captures, record approvals and hashes as described in
 the [Awoken guide](README.md). Package the reviewed BSP with the matching reports.
 
 ```sh
-python3 maps/awoken/package.py --bsp "$bsp" --output dist/awoken_b3.zip \
-  --movement "$QUAKE/aw3_m/qa.json" --deathmatch "$QUAKE/aw3_d/qa.json" \
-  --cameras "$QUAKE/aw3_c/qa.json" --review out/aw3-review.json
+python3 maps/awoken/package.py --bsp "$bsp" --output dist/awoken_b1.zip \
+  --movement "$QUAKE/aw1_m/qa.json" --deathmatch "$QUAKE/aw1_d/qa.json" \
+  --cameras "$QUAKE/aw1_c/qa.json" --review out/aw1-review.json
 ```
 
 `particle_build.py` uses absolute pinned qbsp paths with `-onlyents` on a
@@ -145,9 +145,9 @@ The full VIS, lighting and collision bake is inherited and recorded in
 `--reference`, `--source`, and `--output` override the local defaults.
 
 Install `maps/`, `textures/`, `gfx/` and `particles/` in the same game
-directory. Set `r_part_mapemitters 1` in QSS-M and run `map awoken_b3`.
-QSS-M loads `particles/map_awoken_b3.cfg`. Clients that require an explicit
-descriptor can select `r_particledesc "classic map_awoken_b3"` before loading.
+directory. Set `r_part_mapemitters 1` in QSS-M and run `map awoken_b1`.
+QSS-M loads `particles/map_awoken_b1.cfg`. Clients that require an explicit
+descriptor can select `r_particledesc "classic map_awoken_b1"` before loading.
 
 For an effect-only iteration, generate a new asset bundle with the same map
 basename, then use `bspharness bind-assets` to snapshot it into a fresh build

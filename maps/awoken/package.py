@@ -166,9 +166,9 @@ def release(bsp, movement, deathmatch, cameras, review, output):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--bsp",type=Path,default=ROOT/"out/awoken-b3/awoken_b3.bsp")
+    parser.add_argument("--bsp",type=Path,default=ROOT/"out/awoken-b1/awoken_b1.bsp")
     for name in ("movement","deathmatch","cameras","review"):
         parser.add_argument("--"+name,type=Path,required=True)
-    parser.add_argument("--output",type=Path,default=ROOT/"dist/awoken_b3.zip")
+    parser.add_argument("--output",type=Path,default=ROOT/"dist/awoken_b1.zip")
     args=parser.parse_args()
     release(**vars(args))

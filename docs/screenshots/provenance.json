@@ -1,187 +1,80 @@
 {
-  "schema": 1,
-  "captured_date": "2026-10-06",
+  "schema": 2,
+  "captured_date": "2026-12-24",
   "engine": "QSS-M",
-  "description": "Unmodified engine captures selected for the README. Source captures and QA reports are local, ignored build outputs.",
+  "description": "README images of awoken_b1. video_frame entries are decoded from the H.264 flythrough preview; engine_capture entries are unmodified engine screenshots. Sources are local, ignored build outputs.",
   "screenshots": [
     {
+      "file": "awoken-idol.png",
+      "sha256": "e7f648c3594ff6d8da825556744d06bc55fb04f49e8428f5d7b3be830fa8d326",
+      "width": 1280,
+      "height": 720,
+      "kind": "video_frame",
+      "source": "dist/awoken_b1-preview.mp4",
+      "source_sha256": "ebc5a1e742c189cf4e305af639ba0c75e9b804beb65f08349953ea3a1d92ae49",
+      "frame": 1820,
+      "fps": 60,
+      "seconds": 30.333,
+      "encoding": "H.264 CRF 17, yuv420p",
+      "map": "awoken_b1"
+    },
+    {
+      "file": "awoken-courtyard.png",
+      "sha256": "34e1a576380ad51884576fb177540aa9477731816cd92560db52205314a3cbc8",
+      "width": 1280,
+      "height": 720,
+      "kind": "video_frame",
+      "source": "dist/awoken_b1-preview.mp4",
+      "source_sha256": "ebc5a1e742c189cf4e305af639ba0c75e9b804beb65f08349953ea3a1d92ae49",
+      "frame": 105,
+      "fps": 60,
+      "seconds": 1.75,
+      "encoding": "H.264 CRF 17, yuv420p",
+      "map": "awoken_b1"
+    },
+    {
+      "file": "awoken-colonnade.png",
+      "sha256": "5dda54df8d152b3a82e5621269b9253f68f222ece921356776100acece0e9125",
+      "width": 1280,
+      "height": 720,
+      "kind": "video_frame",
+      "source": "dist/awoken_b1-preview.mp4",
+      "source_sha256": "ebc5a1e742c189cf4e305af639ba0c75e9b804beb65f08349953ea3a1d92ae49",
+      "frame": 610,
+      "fps": 60,
+      "seconds": 10.167,
+      "encoding": "H.264 CRF 17, yuv420p",
+      "map": "awoken_b1"
+    },
+    {
       "file": "awoken-fte-vortex.png",
-      "sha256": "84f5709a7e5c3d3ae29d969fb22eba8ffc3d96399aaea6f2c303af2c96561c24",
-      "width": 1448,
-      "height": 1086,
-      "source": "out/engine-qa/awoken-goal-motion-v3/screenshots/qssm_awoken_vortex_10-06-2026-193753.png",
-      "qa_report": "out/engine-qa/awoken-goal-motion-v3/qa.json",
-      "qa_report_sha256": "0a2d1a90c16fa413585541fdc3ea9e50c214b23bc7f92338cfde428c0b9129f1",
+      "sha256": "326973e872972b14663543471954cfb9e82d78fa6a671005acba938cd7714cb6",
+      "width": 1280,
+      "height": 720,
+      "kind": "engine_capture",
+      "source": "out/qa/aw1_c/screenshots/qssm_awoken_b1_12-24-2026-210701.png",
+      "qa_report": "dist/awoken_b1.zip:qa.json",
+      "qa_report_sha256": "88e098ec41f8b00313f0fe134cf4beb076f5a24d070e3d3566bb1282c270c9e5",
       "qa_passed": true,
       "camera": {
-        "name": "vortex-frame-000",
+        "name": "vortex-mega",
         "origin": [
-          768,
-          920,
-          -664
+          1408,
+          1780,
+          -640
         ],
         "angles": [
-          46,
-          270,
+          27,
+          90,
           0
         ],
         "settle_frames": 72
       },
       "artifacts": {
-        "awoken_vortex.bsp": "67cbe99eda11962bf763345c379d892245a20a41527d9879de45c3e95875a64a",
-        "awoken_vortex.lit": "05a13056e66fcd3cafd69a62fcd1077977b10c7fb5893da6bf0a5176f008fcf4"
+        "awoken_b1.bsp": "8ac73871dc224e0177bea59cd219cb6b943d92dd5d4b4b80837fc0eac78e0631",
+        "awoken_b1.lit": "3be613c39fbab3eb193c64d577e2515c3264e5c27db5ac519f67a1440102d021"
       },
-      "engine_sha256": "5f4350b9fe0cc395fad96e66992ca486e3cc6efb785a79d8c57f29a804073098",
-      "render": {
-        "width": 1448,
-        "height": 1086,
-        "fov": 70,
-        "fov_adapt": 1,
-        "gamma": 1,
-        "contrast": 1,
-        "gl_texturemode": "GL_LINEAR_MIPMAP_LINEAR",
-        "viewsize": 120,
-        "crosshair": 0,
-        "r_drawviewmodel": 0,
-        "r_fullbright": 0,
-        "r_drawflat": 0,
-        "r_lightmap": 0,
-        "gl_overbright": 1,
-        "gl_load24bit": 1,
-        "gl_max_size": 0,
-        "gl_picmip": 0,
-        "r_fastturb": 0,
-        "r_fastsky": 0,
-        "r_norefresh": 0
-      }
-    },
-    {
-      "file": "awoken-courtyard.png",
-      "sha256": "bc4af6a4bb4acdfab9cdf0bf7a6b4df21317d31eef28f4cc74d2974e80871671",
-      "width": 1280,
-      "height": 720,
-      "source": "out/engine-qa/awoken-textures-final-cameras/screenshots/qssm_awoken_10-06-2026-074634.png",
-      "qa_report": "out/engine-qa/awoken-textures-final-cameras/qa.json",
-      "qa_report_sha256": "763e57d43c7dec4b6ae9bc2ffec2ced353e2e585dbcac5065dd2bf04b072b434",
-      "qa_passed": true,
-      "camera": {
-        "name": "central-courtyard",
-        "origin": [
-          1744,
-          1088,
-          -320
-        ],
-        "angles": [
-          16,
-          160,
-          0
-        ]
-      },
-      "artifacts": {
-        "awoken.bsp": "cab6184a564637be5e8b10b9ebfee9084d8a90f53b3abe46a18114dedd3fa047",
-        "awoken.lit": "05a13056e66fcd3cafd69a62fcd1077977b10c7fb5893da6bf0a5176f008fcf4"
-      },
-      "engine_sha256": "fdcaea200f1dbb2a05ffca8edeccab41988ea6d2d218dd72243ef272bb1b8d3d",
-      "render": {
-        "width": 1280,
-        "height": 720,
-        "fov": 90,
-        "fov_adapt": 1,
-        "gamma": 1,
-        "contrast": 1,
-        "gl_texturemode": "GL_LINEAR_MIPMAP_LINEAR",
-        "viewsize": 120,
-        "crosshair": 0,
-        "r_drawviewmodel": 0,
-        "r_fullbright": 0,
-        "r_drawflat": 0,
-        "r_lightmap": 0,
-        "gl_overbright": 1,
-        "gl_load24bit": 1,
-        "gl_max_size": 0,
-        "gl_picmip": 0,
-        "r_fastturb": 0,
-        "r_fastsky": 0,
-        "r_norefresh": 0
-      }
-    },
-    {
-      "file": "awoken-balcony.png",
-      "sha256": "9d5012bf13495be3bf058c32fba6cfff861e70684cbad2f92e0cd61a43b6e3ea",
-      "width": 1280,
-      "height": 720,
-      "source": "out/engine-qa/awoken-textures-final-cameras/screenshots/qssm_awoken_10-06-2026-074644.png",
-      "qa_report": "out/engine-qa/awoken-textures-final-cameras/qa.json",
-      "qa_report_sha256": "763e57d43c7dec4b6ae9bc2ffec2ced353e2e585dbcac5065dd2bf04b072b434",
-      "qa_passed": true,
-      "camera": {
-        "name": "mega-balcony",
-        "origin": [
-          1552,
-          2048,
-          -400
-        ],
-        "angles": [
-          18,
-          230,
-          0
-        ]
-      },
-      "artifacts": {
-        "awoken.bsp": "cab6184a564637be5e8b10b9ebfee9084d8a90f53b3abe46a18114dedd3fa047",
-        "awoken.lit": "05a13056e66fcd3cafd69a62fcd1077977b10c7fb5893da6bf0a5176f008fcf4"
-      },
-      "engine_sha256": "fdcaea200f1dbb2a05ffca8edeccab41988ea6d2d218dd72243ef272bb1b8d3d",
-      "render": {
-        "width": 1280,
-        "height": 720,
-        "fov": 90,
-        "fov_adapt": 1,
-        "gamma": 1,
-        "contrast": 1,
-        "gl_texturemode": "GL_LINEAR_MIPMAP_LINEAR",
-        "viewsize": 120,
-        "crosshair": 0,
-        "r_drawviewmodel": 0,
-        "r_fullbright": 0,
-        "r_drawflat": 0,
-        "r_lightmap": 0,
-        "gl_overbright": 1,
-        "gl_load24bit": 1,
-        "gl_max_size": 0,
-        "gl_picmip": 0,
-        "r_fastturb": 0,
-        "r_fastsky": 0,
-        "r_norefresh": 0
-      }
-    },
-    {
-      "file": "awoken-relief.png",
-      "sha256": "288d1707c3a42cbb4fc2fece91162358ec34ed752ae4e1ddc9b48d5d002df199",
-      "width": 1280,
-      "height": 720,
-      "source": "out/engine-qa/awoken-textures-final-cameras/screenshots/qssm_awoken_10-06-2026-074650.png",
-      "qa_report": "out/engine-qa/awoken-textures-final-cameras/qa.json",
-      "qa_report_sha256": "763e57d43c7dec4b6ae9bc2ffec2ced353e2e585dbcac5065dd2bf04b072b434",
-      "qa_passed": true,
-      "camera": {
-        "name": "relief-close",
-        "origin": [
-          1280,
-          1584,
-          -432
-        ],
-        "angles": [
-          0,
-          146,
-          0
-        ]
-      },
-      "artifacts": {
-        "awoken.bsp": "cab6184a564637be5e8b10b9ebfee9084d8a90f53b3abe46a18114dedd3fa047",
-        "awoken.lit": "05a13056e66fcd3cafd69a62fcd1077977b10c7fb5893da6bf0a5176f008fcf4"
-      },
-      "engine_sha256": "fdcaea200f1dbb2a05ffca8edeccab41988ea6d2d218dd72243ef272bb1b8d3d",
+      "engine_sha256": "efabce8de5646e4a244cb6dce477a168057fa490c7e788d682a440c49df51b66",
       "render": {
         "width": 1280,
         "height": 720,

@@ -1,4 +1,4 @@
-Awoken B3 - Quake 1 with FTE particles
+Awoken B1 - Quake 1 with FTE particles
 
 Layout reference: Awoken from Quake Champions.
 Recovered Quake 2 remake brushwork: 4Bidden, credited in the original
@@ -13,7 +13,7 @@ user-supplied PNGs recorded in source/recipe/art.json. All native
 masters retain original dimensions and bytes. Runtime surface PNGs upscale
 to powers of two to avoid QSS-M odd-width mipmap row skew; neither axis is
 reduced. The skybox is projected from the supplied panorama. The video
-style scrolls the supplied waterfall art. The B3 temple style generates
+style scrolls the supplied waterfall art. The B1 temple style generates
 its own water sheet. Indexed BSP textures are portable fallbacks.
 The original PNGs and local WAD accompany the editable source.
 No Makkon assets are used.
@@ -30,7 +30,7 @@ Release page: https://forums.xonotic.org/showthread.php?tid=10192
 INSTALL
 
 Extract maps/, textures/, gfx/ and particles/ into one fresh Quake game
-directory. Keep awoken_b3.bsp and awoken_b3.lit together in maps/.
+directory. Keep awoken_b1.bsp and awoken_b1.lit together in maps/.
 Use QSS-M with the following console settings before loading the map.
 
 gl_load24bit 1
@@ -40,17 +40,17 @@ r_fastturb 0
 r_fastsky 0
 r_part_mapemitters 1
 
-For exploration, enter "deathmatch 0" then "map awoken_b3".
-For a match, enter "deathmatch 1" then "map awoken_b3".
+For exploration, enter "deathmatch 0" then "map awoken_b1".
+For a match, enter "deathmatch 1" then "map awoken_b1".
 The arena has eleven deathmatch starts. Quad appears in deathmatch.
 
-QSS-M loads particles/map_awoken_b3.cfg automatically. This release
+QSS-M loads particles/map_awoken_b1.cfg automatically. This release
 includes the jump pad vortices, gate filaments, canopy rays, waterfall
-spray and canal ripples. Keep textures/awoken_b3/ with the matching BSP.
+spray and canal ripples. Keep textures/awoken_b1/ with the matching BSP.
 Use the complete package in a separate directory if you already have an
 older build under this name.
 
-The editable map in source/awoken_b3.map includes the particle anchors.
+The editable map in source/awoken_b1.map includes the particle anchors.
 Relink the editor to source/wads/awoken-temple.wad when moving machines.
 Playing the map requires a local Quake install. No custom QuakeC is needed.
 
